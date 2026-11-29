@@ -340,6 +340,11 @@
         return;
     }
     writeValue(bookmarkKey, page);
+    // remember the last book for the "continue reading" card on the home page
+    writeValue("reading:last", JSON.stringify({
+        id: workId, title: {{ info.title | tojson }}, author: {{ free.author | tojson }},
+        cover: {{ info.cover | tojson }}, page: page, total: total
+    }));
 
     // ---------- themes: night, light or sepia ----------
     const THEMES = {

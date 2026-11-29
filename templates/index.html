@@ -81,6 +81,18 @@
 {% endblock %}
 
 {% block main %}
+<style>
+    .continue { display: flex; gap: 20px; align-items: center; max-width: 560px; margin: 0 auto; padding: 16px 20px;
+        border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--moon); }
+    .continue:hover { border-color: var(--silver); }
+    .continue img { width: 64px; height: 96px; object-fit: cover; border-radius: 4px; }
+    .continue img[hidden] { display: none; }
+    .continue > span { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .continue strong { font-size: 19px; }
+    .continue small { color: var(--silver); }
+    .continue-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
+    .continue-bar span { display: block; height: 100%; background: var(--moon); }
+</style>
 
 <section class="hero">
     <div>
@@ -103,6 +115,19 @@
             <span class="orbit"><img src="{{ book.cover }}" alt=""></span>
         {% endfor %}
     </div>
+</section>
+
+<section class="section" id="continue" hidden>
+    <a class="continue" id="continue-link" href="#">
+        <img id="continue-cover" alt="">
+        <span>
+            <span class="label">continue reading</span>
+            <strong id="continue-title"></strong>
+            <small id="continue-author"></small>
+            <span class="continue-bar"><span id="continue-bar"></span></span>
+            <small id="continue-page"></small>
+        </span>
+    </a>
 </section>
 
 <section class="section only-midnight">
@@ -171,4 +196,23 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+// "continue reading": the reader remembers the last book in this browser
+(function() {
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem("reading:last")); } catch (e) {}
+    if (!last || !last.id || !last.total) return;
+    document.getElementById("continue-link").href = "/read/" + last.id + "?page=" + last.page;
+    document.getElementById("continue-title").textContent = last.title;
+    document.getElementById("continue-author").textContent = last.author || "";
+    document.getElementById("continue-page").textContent = "page " + last.page + " of " + last.total;
+    document.getElementById("continue-bar").style.width = Math.round(last.page / last.total * 100) + "%";
+    var cover = document.getElementById("continue-cover");
+    if (last.cover) cover.src = last.cover; else cover.hidden = true;
+    document.getElementById("continue").hidden = false;
+})();
+</script>
 {% endblock %}
