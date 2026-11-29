@@ -1,5 +1,5 @@
 {
- "total": 1225,
+ "total": 1200,
  "genres": [
   {
    "key": "horror",
@@ -28,7 +28,7 @@
     "2760301",
     "448130"
    ],
-   "recognized": 62
+   "recognized": 65
   },
   {
    "key": "romance",
@@ -57,7 +57,7 @@
     "2560652",
     "10590366"
    ],
-   "recognized": 3
+   "recognized": 1
   },
   {
    "key": "fantasy",
@@ -86,7 +86,7 @@
     "7205924",
     "12726168"
    ],
-   "recognized": 11
+   "recognized": 7
   },
   {
    "key": "science_fiction",
@@ -144,25 +144,25 @@
     "9247987",
     "4684227"
    ],
-   "recognized": 5
+   "recognized": 6
   },
   {
    "key": "humor",
    "name": "Humor",
-   "count": 175,
+   "count": 150,
    "brightness": 141.1,
-   "saturation": 53.2,
+   "saturation": 53.6,
    "colors": [
-    "#b7ac93",
-    "#eae7dc",
-    "#495760",
-    "#2a1714",
-    "#ad6038"
+    "#e8e4d9",
+    "#b3a98c",
+    "#46545d",
+    "#a95e38",
+    "#2b1814"
    ],
    "moods": {
-    "dark": 40,
-    "warm": 35,
-    "calm": 4,
+    "dark": 41,
+    "warm": 34,
+    "calm": 5,
     "soft": 21
    },
    "examples": [
@@ -173,7 +173,7 @@
     "1260453",
     "12968864"
    ],
-   "recognized": 54
+   "recognized": 45
   },
   {
    "key": "poetry",
@@ -202,7 +202,7 @@
     "9000447",
     "5701612"
    ],
-   "recognized": 17
+   "recognized": 18
   },
   {
    "key": "historical_fiction",
@@ -231,15 +231,15 @@
     "11929973",
     "12043351"
    ],
-   "recognized": 1
+   "recognized": 3
   }
  ],
  "decades": [
   {
    "decade": 1850,
-   "count": 20,
-   "brightness": 120.1,
-   "saturation": 38.2
+   "count": 19,
+   "brightness": 116.2,
+   "saturation": 37.4
   },
   {
    "decade": 1860,
@@ -261,15 +261,15 @@
   },
   {
    "decade": 1890,
-   "count": 54,
-   "brightness": 138.5,
-   "saturation": 48.5
+   "count": 53,
+   "brightness": 136.8,
+   "saturation": 48.8
   },
   {
    "decade": 1900,
-   "count": 90,
-   "brightness": 124.9,
-   "saturation": 43.5
+   "count": 88,
+   "brightness": 125.0,
+   "saturation": 44.2
   },
   {
    "decade": 1910,
@@ -285,15 +285,15 @@
   },
   {
    "decade": 1930,
-   "count": 52,
-   "brightness": 97.7,
-   "saturation": 51.4
+   "count": 51,
+   "brightness": 99.6,
+   "saturation": 52.4
   },
   {
    "decade": 1940,
-   "count": 41,
-   "brightness": 104.0,
-   "saturation": 52.1
+   "count": 38,
+   "brightness": 102.8,
+   "saturation": 51.3
   },
   {
    "decade": 1950,
@@ -303,9 +303,9 @@
   },
   {
    "decade": 1960,
-   "count": 78,
-   "brightness": 111.8,
-   "saturation": 47.7
+   "count": 77,
+   "brightness": 110.6,
+   "saturation": 48.1
   },
   {
    "decade": 1970,
@@ -315,37 +315,37 @@
   },
   {
    "decade": 1980,
-   "count": 75,
-   "brightness": 101.0,
-   "saturation": 42.8
+   "count": 73,
+   "brightness": 99.3,
+   "saturation": 41.9
   },
   {
    "decade": 1990,
-   "count": 96,
-   "brightness": 100.7,
-   "saturation": 50.9
+   "count": 93,
+   "brightness": 99.1,
+   "saturation": 50.3
   },
   {
    "decade": 2000,
-   "count": 116,
-   "brightness": 109.3,
+   "count": 113,
+   "brightness": 109.0,
    "saturation": 48.2
   },
   {
    "decade": 2010,
-   "count": 47,
-   "brightness": 102.8,
-   "saturation": 41.2
+   "count": 45,
+   "brightness": 101.7,
+   "saturation": 40.4
   }
  ],
- "accuracy": 19.9,
+ "accuracy": 18.3,
  "chance": 12.5,
  "findings": [
   "Horror has the darkest covers, Humor the brightest.",
-  "Fantasy covers are the most colorful.",
-  "Colors alone guessed the genre 20% of the time. Random guessing would get 12%.",
-  "Horror is the easiest genre to recognize by color (62%), Science fiction the hardest (1%).",
+  "Humor covers are the most colorful.",
+  "Colors alone guessed the genre 18% of the time. Random guessing would get 12%.",
+  "Horror is the easiest genre to recognize by color (65%), Romance the hardest (1%).",
   "Covers of books first published in the 2010s are darker than those from the 1850s."
  ],
- "updated": "2026-11-20"
+ "updated": "2026-11-29"
 }
