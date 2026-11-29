@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block title %}Page not found · Shelf & Screen{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+    .missing { position: relative; max-width: 520px; margin: 8vh auto; padding: 26px 32px 30px;
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 29px, #d9cdb0 29px 30px); color: #2b2118;
+        font-family: "Special Elite", "Courier New", monospace; line-height: 30px; border-radius: 3px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.35); transform: rotate(-0.8deg); }
+    .missing .no { color: #8a2b22; font-size: 14px; }
+    .missing h1 { color: #2b2118; padding-right: 150px; font-family: inherit; font-size: 26px; font-weight: normal; margin: 0; line-height: 30px; }
+    .missing p { margin: 0; }
+    @media (max-width: 600px) { .missing { margin: 6vh 16px; } .missing h1 { padding-right: 0; padding-top: 34px; } }
+    .missing .stamp404 { position: absolute; right: 26px; top: 22px; border: 3px solid #8a2b22; color: #8a2b22;
+        padding: 0 10px; font-size: 22px; letter-spacing: 3px; transform: rotate(12deg); opacity: 0.8; }
+    .missing a { color: #2b2118; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="missing">
+    <span class="stamp404">MISSING</span>
+    <div class="no">call no. 404</div>
+    <h1>This card isn't in the catalog</h1>
+    <p>The page you were looking for was moved, lost, or never shelved.</p>
+    <p>Try the <a href="/">front desk</a> or <a href="/daily">today's drawer</a>.</p>
+</div>
+{% endblock %}

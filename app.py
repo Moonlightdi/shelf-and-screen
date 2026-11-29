@@ -324,6 +324,11 @@ def offline():
     return render_template("offline.html")
 
 
+@app.errorhandler(404)
+def not_found(error):
+    return render_template("not_found.html"), 404
+
+
 @app.route("/")
 def index():
     count("visit")
