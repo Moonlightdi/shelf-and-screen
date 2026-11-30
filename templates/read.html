@@ -345,6 +345,17 @@
         id: workId, title: {{ info.title | tojson }}, author: {{ free.author | tojson }},
         cover: {{ info.cover | tojson }}, page: page, total: total
     }));
+    // and the furthest page of every book, for Shelf Wrapped
+    (function() {
+        let progress = {};
+        try { progress = JSON.parse(readValue("reading:progress")) || {}; } catch (e) {}
+        const before = progress[workId] || {};
+        progress[workId] = {
+            title: {{ info.title | tojson }}, author: {{ free.author | tojson }}, total: total,
+            page: Math.max(page, before.page || 0), opened: before.opened || new Date().toISOString().slice(0, 10)
+        };
+        writeValue("reading:progress", JSON.stringify(progress));
+    })();
 
     // ---------- themes: night, light or sepia ----------
     const THEMES = {

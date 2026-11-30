@@ -1,0 +1,324 @@
+{% extends "layout.html" %}
+
+{% block title %}Shelf Wrapped · Shelf & Screen{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+    .wrapped { max-width: 440px; margin: 0 auto; padding: 8px 0 40px; }
+    .bars { display: flex; gap: 5px; margin-bottom: 12px; }
+    .bars span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
+    .bars span i { display: block; height: 100%; width: 0; background: #fff; }
+    .bars span.done i { width: 100%; }
+
+    .story { position: relative; aspect-ratio: 9 / 16; max-height: 78vh; margin: 0 auto; border-radius: 18px; overflow: hidden;
+        color: #fff; cursor: pointer; user-select: none; box-shadow: 0 24px 60px rgba(3, 5, 25, 0.5);
+        transition: background 0.6s var(--ease); }
+    .slide { position: absolute; inset: 0; padding: 34px 30px; display: flex; flex-direction: column; justify-content: center;
+        opacity: 0; transform: translateY(14px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); pointer-events: none; }
+    .slide.on { opacity: 1; transform: none; pointer-events: auto; }
+    .kicker { font-family: "Special Elite", monospace; font-size: 14px; letter-spacing: 1px; opacity: 0.85; margin-bottom: 14px; }
+    .big { font-size: 64px; font-weight: 900; line-height: 1; margin: 0 0 12px; letter-spacing: -2px; }
+    .slide h2 { font-size: 30px; font-weight: 900; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.5px; }
+    .slide p { font-size: 17px; line-height: 1.45; margin: 0 0 10px; opacity: 0.92; }
+    .slide .small { font-size: 14px; opacity: 0.75; }
+
+    .covers { display: flex; justify-content: center; margin: 4px 0 26px; height: 150px; }
+    .covers img, .covers b { width: 92px; height: 140px; object-fit: cover; border-radius: 4px; margin: 0 -18px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); background: rgba(255, 255, 255, 0.15); display: block; }
+    .strip { display: flex; height: 120px; border-radius: 8px; overflow: hidden; margin: 6px 0 22px; }
+    .strip span { flex: 1; }
+    .list { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: n; }
+    .list li { counter-increment: n; display: flex; gap: 12px; align-items: baseline; padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18); font-size: 16px; }
+    .list li::before { content: counter(n); font-weight: 900; width: 18px; opacity: 0.7; }
+    .list small { display: block; opacity: 0.7; font-size: 13px; }
+    .meter { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.2); margin: 10px 0 4px; overflow: hidden; }
+    .meter i { display: block; height: 100%; background: #fff; }
+
+    .final { justify-content: flex-start; }
+    .final .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; margin: 10px 0 20px; }
+    .final .stats b { display: block; font-size: 34px; font-weight: 900; line-height: 1; }
+    .final .stats span { font-size: 13px; opacity: 0.8; }
+    .final .brand { margin-top: auto; font-family: "Special Elite", monospace; font-size: 14px; opacity: 0.8; }
+
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .controls .hint { width: 100%; text-align: center; color: var(--silver); font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="wrapped">
+    <div class="bars" id="bars"></div>
+    <div class="story" id="story" aria-live="polite">
+
+        <section class="slide" data-bg="intro">
+            <div class="kicker">shelf & screen · {{ year }}</div>
+            <div class="big">Shelf<br>Wrapped</div>
+            <p>A year at the night library: what you saved, what you read, and how you played.</p>
+            <p class="small">Everything here was counted in your own browser. Nobody else sees it.</p>
+        </section>
+
+        <section class="slide" data-bg="shelf">
+            <div class="kicker">your shelf</div>
+            <div class="covers" id="covers"></div>
+            <h2 id="shelf-title"></h2>
+            <p id="shelf-text"></p>
+        </section>
+
+        <section class="slide" data-bg="colors">
+            <div class="kicker">your colors</div>
+            <div class="strip" id="strip"></div>
+            <h2 id="type-title"></h2>
+            <p id="type-text"></p>
+        </section>
+
+        <section class="slide" data-bg="reading">
+            <div class="kicker">your reading</div>
+            <div class="big" id="pages"></div>
+            <h2 id="pages-title"></h2>
+            <p id="pages-text"></p>
+            <ol class="list" id="top-books"></ol>
+        </section>
+
+        <section class="slide" data-bg="games">
+            <div class="kicker">today's drawer</div>
+            <div class="big" id="drawers"></div>
+            <h2 id="games-title"></h2>
+            <p id="games-text"></p>
+            <div id="versus"></div>
+            <p class="small" id="first-lines"></p>
+        </section>
+
+        <section class="slide final" data-bg="final">
+            <div class="kicker">my Shelf Wrapped · {{ year }}</div>
+            <h2 id="final-type"></h2>
+            <div class="stats" id="final-stats"></div>
+            <div class="strip" id="final-strip" style="height: 46px;"></div>
+            <div class="brand">shelf & screen</div>
+        </section>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="prev">← back</button>
+        <button class="btn primary" id="next">next →</button>
+        <button class="btn" id="save" hidden>save as picture</button>
+        <span class="hint">tap the right side to go forward, the left side to go back</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    function get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+    function $(id) { return document.getElementById(id); }
+    function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+    // ---------- what this browser knows ----------
+    const shelf = get("shelf") || [];
+    const progress = get("reading:progress") || {};
+    const last = get("reading:last");
+    if (last && last.id && !progress[last.id]) progress[last.id] = {title: last.title, author: last.author, page: last.page, total: last.total};
+
+    const drawers = [];
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (/^drawer-\d+$/.test(key)) drawers.push(get(key));
+        }
+    } catch (e) {}
+    const streak = (get("daily-streak") || {}).streak || 0;
+    const firstLines = parseInt(localStorage.getItem("firstLinesBest") || "0", 10) || 0;
+
+    // ---------- colors ----------
+    function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+    function hue(hex) {
+        const c = rgb(hex).map(function(v) { return v / 255; });
+        const max = Math.max.apply(null, c), min = Math.min.apply(null, c), d = max - min;
+        if (!d) return 400 + max;   // greys go to the end
+        let h = max === c[0] ? (c[1] - c[2]) / d : max === c[1] ? 2 + (c[2] - c[0]) / d : 4 + (c[0] - c[1]) / d;
+        return (h * 60 + 360) % 360;
+    }
+    function shade(hex, k) {
+        const c = rgb(hex).map(function(v) { return Math.round(v * k); });
+        return "rgb(" + c.join(",") + ")";
+    }
+    const mainColors = shelf.map(function(b) { return (b.palette || [])[0]; }).filter(Boolean)
+        .sort(function(a, b) { return hue(a) - hue(b); });
+    const fallback = ["#3a2f7a", "#7a2f5a", "#2f5a7a", "#7a5a2f", "#2f7a5a"];
+    const colors = mainColors.length ? mainColors : fallback;
+
+    // ---------- mood → reader type ----------
+    const TYPES = {
+        "dark & mysterious": ["midnight", "You go for the dark covers: mysteries, ghosts and long nights."],
+        "warm & cozy": ["cozy", "You pick warm books, the kind you read under a blanket with tea."],
+        "calm & dreamy": ["dreamy", "Blue and quiet covers. You read to drift somewhere else."],
+        "soft & romantic": ["romantic", "Soft, light covers. You read for the feeling."]
+    };
+    const moods = {};
+    shelf.forEach(function(b) { if (b.mood) moods[b.mood] = (moods[b.mood] || 0) + 1; });
+    let topMood = null;
+    Object.keys(moods).forEach(function(m) { if (!topMood || moods[m] > moods[topMood]) topMood = m; });
+    const type = topMood && TYPES[topMood] ? TYPES[topMood][0] : "curious";
+
+    // ---------- slide 2: shelf ----------
+    if (shelf.length) {
+        $("covers").innerHTML = "";
+        shelf.slice(-5).reverse().forEach(function(b) {
+            const el = b.cover ? document.createElement("img") : document.createElement("b");
+            if (b.cover) { el.src = b.cover; el.alt = ""; el.onerror = function() { el.style.visibility = "hidden"; }; }
+            $("covers").appendChild(el);
+        });
+        $("shelf-title").textContent = "You saved " + plural(shelf.length, "book") + " to your shelf.";
+        $("shelf-text").textContent = "The newest one is " + shelf[shelf.length - 1].title + ".";
+    } else {
+        $("covers").style.display = "none";
+        $("shelf-title").textContent = "Your shelf is still empty.";
+        $("shelf-text").textContent = "Open any book and press \"save to my shelf\". Next time this page will be about you.";
+    }
+
+    // ---------- slide 3: colors ----------
+    colors.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; $("strip").appendChild(s); });
+    colors.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; $("final-strip").appendChild(s); });
+    if (topMood) {
+        const share = Math.round(moods[topMood] / shelf.length * 100);
+        $("type-title").textContent = "You are a " + type + " reader.";
+        $("type-text").textContent = share + "% of your shelf is " + topMood + ". " + TYPES[topMood][1];
+    } else {
+        $("type-title").textContent = "Your colors are still a mystery.";
+        $("type-text").textContent = "Every book you save adds its cover color to this strip.";
+    }
+
+    // ---------- slide 4: reading ----------
+    const books = Object.keys(progress).map(function(id) { return progress[id]; })
+        .filter(function(b) { return b && b.page; })
+        .sort(function(a, b) { return b.page - a.page; });
+    const pages = books.reduce(function(sum, b) { return sum + b.page; }, 0);
+    const finished = books.filter(function(b) { return b.total && b.page >= b.total; }).length;
+    if (pages) {
+        const hours = pages * 2.5 / 60;   // a page is about 600 words, about 2.5 minutes
+        $("pages").textContent = pages.toLocaleString("en-US");
+        $("pages-title").textContent = "pages read in the reader";
+        $("pages-text").textContent = "About " + (hours < 1 ? Math.max(1, Math.round(hours * 60)) + " minutes" : plural(Math.round(hours), "hour")) +
+            " of reading in " + plural(books.length, "book") + (finished ? ", " + finished + " of them to the very last page." : ".");
+        books.slice(0, 3).forEach(function(b) {
+            const li = document.createElement("li");
+            const span = document.createElement("span");
+            span.textContent = b.title;
+            const small = document.createElement("small");
+            small.textContent = (b.author ? b.author + " · " : "") + "page " + b.page + (b.total ? " of " + b.total : "");
+            span.appendChild(small);
+            li.appendChild(span);
+            $("top-books").appendChild(li);
+        });
+    } else {
+        $("pages").textContent = "0";
+        $("pages-title").textContent = "pages so far";
+        $("pages-text").textContent = "The free classics are waiting. Short reads take about ten minutes each.";
+    }
+
+    // ---------- slide 5: games ----------
+    const played = drawers.filter(Boolean);
+    const youPts = played.reduce(function(s, d) { return s + (d.you || 0); }, 0);
+    const botPts = played.reduce(function(s, d) { return s + (d.bot || 0); }, 0);
+    const cards = played.reduce(function(s, d) { return s + (d.cards || 5); }, 0);
+    if (played.length) {
+        $("drawers").textContent = played.length;
+        $("games-title").textContent = played.length === 1 ? "drawer opened" : "drawers opened";
+        // the machine gets 1 point per card, people get up to 3, so compare guessed cards
+        const yourRight = played.reduce(function(s, d) { return s + (d.marks || []).filter(function(m) { return m.indexOf("✕") === -1; }).length; }, 0);
+        const yourShare = Math.round(yourRight / cards * 100), botShare = Math.round(botPts / cards * 100);
+        $("games-text").textContent = "You guessed " + yourShare + "% of the covers, the machine " + botShare + "%. " +
+            (yourShare > botShare ? "You beat it." : yourShare === botShare ? "A tie." : "The machine won this year.");
+        $("versus").innerHTML = '<div class="small">you</div><div class="meter"><i style="width:' + yourShare + '%"></i></div>' +
+            '<div class="small">the machine</div><div class="meter"><i style="width:' + botShare + '%"></i></div>';
+        if (streak > 1) $("games-text").textContent += " Current streak: " + streak + " days.";
+    } else {
+        $("drawers").textContent = "0";
+        $("games-title").textContent = "drawers opened";
+        $("games-text").textContent = "Every day there is a new drawer of five covers. Can you beat a machine that only sees colors?";
+    }
+    if (firstLines) $("first-lines").textContent = "Best score in First Lines: " + firstLines + " of 10.";
+
+    // ---------- final card ----------
+    $("final-type").textContent = "A " + type + " reader.";
+    [[shelf.length, "books on the shelf"], [pages, "pages read"], [played.length, "drawers opened"],
+     streak || !firstLines ? [streak, "day streak"] : [firstLines, "best in First Lines"]]
+        .forEach(function(s) {
+            const div = document.createElement("div");
+            const b = document.createElement("b"); b.textContent = s[0].toLocaleString("en-US");
+            const span = document.createElement("span"); span.textContent = s[1];
+            div.appendChild(b); div.appendChild(span);
+            $("final-stats").appendChild(div);
+        });
+
+    // ---------- the story ----------
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const BG = {
+        intro: [colors[0], 0.55, colors[colors.length - 1], 0.35],
+        shelf: [colors[Math.floor(colors.length / 3)], 0.5, "#0d1030", 1],
+        colors: ["#141414", 1, "#000000", 1],
+        reading: [colors[Math.floor(colors.length / 2)], 0.45, colors[0], 0.25],
+        games: ["#f4ecd8", 0.28, "#8a2b22", 0.6],
+        final: [colors[0], 0.4, colors[colors.length - 1], 0.25]
+    };
+    const bars = slides.map(function() {
+        const s = document.createElement("span"); s.appendChild(document.createElement("i")); $("bars").appendChild(s); return s;
+    });
+    let at = 0;
+    function show(i) {
+        at = Math.max(0, Math.min(slides.length - 1, i));
+        slides.forEach(function(s, j) { s.classList.toggle("on", j === at); });
+        bars.forEach(function(b, j) { b.classList.toggle("done", j <= at); });
+        const bg = BG[slides[at].dataset.bg];
+        $("story").style.background = "linear-gradient(160deg, " + shade(toHex(bg[0]), bg[1]) + ", " + shade(toHex(bg[2]), bg[3]) + ")";
+        $("prev").disabled = at === 0;
+        $("next").hidden = at === slides.length - 1;
+        $("save").hidden = at !== slides.length - 1;
+    }
+    function toHex(c) { return c[0] === "#" ? c : "#000000"; }
+    $("story").addEventListener("click", function(e) {
+        const box = e.currentTarget.getBoundingClientRect();
+        show(e.clientX - box.left < box.width / 3 ? at - 1 : at + 1);
+    });
+    $("prev").addEventListener("click", function() { show(at - 1); });
+    $("next").addEventListener("click", function() { show(at + 1); });
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(at + 1); }
+        if (e.key === "ArrowLeft") show(at - 1);
+    });
+    show(0);
+
+    // ---------- save the last card as a 1080 × 1920 picture ----------
+    $("save").addEventListener("click", function() {
+        const W = 1080, H = 1920, c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d");
+        const grad = g.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, shade(colors[0], 0.4));
+        grad.addColorStop(1, shade(colors[colors.length - 1], 0.25));
+        g.fillStyle = grad; g.fillRect(0, 0, W, H);
+        g.fillStyle = "#fff"; g.textAlign = "left";
+        g.font = "36px 'Special Elite', monospace"; g.globalAlpha = 0.85;
+        g.fillText("my Shelf Wrapped · {{ year }}", 90, 200);
+        g.globalAlpha = 1; g.font = "900 104px Nunito, sans-serif";
+        g.fillText("A " + type, 90, 360); g.fillText("reader.", 90, 480);
+        const stats = $("final-stats").children;
+        for (let i = 0; i < stats.length; i++) {
+            const x = 90 + (i % 2) * 460, y = 720 + Math.floor(i / 2) * 300;
+            g.font = "900 120px Nunito, sans-serif"; g.fillText(stats[i].querySelector("b").textContent, x, y);
+            g.font = "40px Nunito, sans-serif"; g.globalAlpha = 0.8; g.fillText(stats[i].querySelector("span").textContent, x, y + 64); g.globalAlpha = 1;
+        }
+        const w = (W - 180) / colors.length;
+        colors.forEach(function(col, i) { g.fillStyle = col; g.fillRect(90 + i * w, 1360, w + 1, 130); });
+        g.fillStyle = "#fff"; g.font = "36px 'Special Elite', monospace"; g.globalAlpha = 0.85;
+        g.fillText("shelf & screen", 90, 1760);
+        c.toBlob(function(blob) {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob); a.download = "shelf-wrapped-{{ year }}.png"; a.click();
+        });
+    });
+})();
+</script>
+{% endblock %}

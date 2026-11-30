@@ -324,6 +324,13 @@ def offline():
     return render_template("offline.html")
 
 
+@app.route("/wrapped")
+def wrapped():
+    """Shelf Wrapped: everything is counted in the reader's own browser, nothing is sent here"""
+    count("wrapped")
+    return render_template("wrapped.html", year=datetime.now(timezone.utc).year)
+
+
 @app.errorhandler(404)
 def not_found(error):
     return render_template("not_found.html"), 404
