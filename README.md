@@ -26,6 +26,19 @@ There's also a "blind date with a book": you get three hints and the book's melo
 - **First Lines**: a ten-round game where you see the famous first line of a novel and guess which book it opens. Your best score is saved in the browser.
 - **Audiobooks**: if a public-domain book has a free recording on LibriVox, a player appears on its page. You can pick a chapter, the site remembers where you stopped, and the next chapter starts on its own.
 
+## Can you judge a book by its cover?
+
+I turned the color code into a small research project. `research.py` collected 1,200 covers from Open Library, 150 for each of eight genres, found their colors with the same k-means, and tested whether a simple nearest-centroid "judge" can guess the genre from colors alone (5-fold cross-validation). It guessed right 18% of the time, against 12% for random guessing. Horror was the easiest genre to recognize (65%), while science fiction and romance were almost impossible (1%). The results page at `/research` shows the charts and what I learned.
+
+The same data powers **today's drawer** (`/daily`): five covers a day, the same for everyone, shown only as their colors. You guess the genre with up to three clues and see how you did against the computer and other players.
+
+## Recent updates
+
+- The reader opens whole books, with a chapter menu, a "go to page" box and an estimate of how long is left.
+- Books are matched by title and author, so a modern book is never swapped for an old one with the same name.
+- A "continue reading" card on the home page, and search by author as well as by title.
+- The site can be installed on a phone or computer as an app (PWA) and shows an offline page without internet.
+
 Finally, there's a private statistics page where I can see anonymous visitor counts and delete notes if I need to.
 
 ## Files
