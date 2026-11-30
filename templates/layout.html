@@ -395,7 +395,7 @@
             <a href="/research" class="{{ 'here' if request.path == '/research' }}">research ◐</a>
         </nav>
         <form action="/search" method="get" class="search">
-            <input name="q" placeholder="what are you reading tonight?" autocomplete="off" aria-label="search for a book" value="{{ query or '' }}">
+            <input name="q" placeholder="a book or an author" autocomplete="off" aria-label="search for a book or an author" value="{{ query or '' }}">
             <button type="submit">search ☾</button>
         </form>
     </header>

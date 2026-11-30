@@ -349,7 +349,8 @@ def search():
     try:
         response = requests.get(
             "https://openlibrary.org/search.json",
-            params={"title": q, "limit": 12},
+            # "q" looks at titles and authors, so "austen" finds Jane Austen's books too
+            params={"q": q, "limit": 20, "fields": "key,title,author_name,first_publish_year,cover_i"},
             timeout=20
         )
         response.raise_for_status()
