@@ -29,13 +29,33 @@
     .m-dark { background: #3b3a5a; } .m-warm { background: #e8894a; } .m-calm { background: #4f8fd6; } .m-soft { background: #f1b8cf; }
     .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; margin: 6px 0 18px; }
     .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
-    .decades { display: flex; align-items: flex-end; gap: 10px; height: 230px; padding: 24px 22px 12px; }
+    .decades { display: flex; align-items: flex-end; gap: 10px; height: 230px; padding: 24px 22px 12px; overflow-x: auto; }
     .decade { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 12px; color: var(--silver); }
     .decade b { width: 100%; border-radius: 10px 10px 4px 4px; margin-bottom: 8px; }
     .big-number { font-size: clamp(64px, 12vw, 120px); font-weight: 900; color: var(--moon); line-height: 1; }
     .method { color: var(--silver); line-height: 1.8; }
     .method code { color: var(--moonglow); }
     .method p { margin: 0 0 14px; }
+    .vs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 26px; text-align: center; }
+    .vs b { display: block; font-size: 46px; line-height: 1; }
+    .vs span { display: block; margin-top: 6px; font-weight: 700; }
+    .vs small, .live-row small { display: block; color: var(--silver); font-size: 13px; margin-top: 4px; }
+    .small-note { margin: 12px 0 18px; font-size: 14px; }
+    .live-genres { padding: 8px 22px; }
+    .live-row { display: grid; grid-template-columns: 170px 1fr; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .live-row:last-child { border-bottom: 0; }
+    .ci-bar { position: relative; overflow: visible; }
+    .ci-bar i { position: absolute; top: -3px; height: 16px; border-left: 2px solid var(--moon); border-right: 2px solid var(--moon); opacity: 0.55; }
+    .ci-bar i::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; border-top: 2px solid var(--moon); }
+    .bar b.machine { background: var(--silver); opacity: 0.6; }
+    .confusion-wrap { padding: 18px; overflow-x: auto; }
+    .confusion { border-collapse: separate; border-spacing: 3px; font-size: 13px; margin: 0 auto; }
+    .confusion th { color: var(--silver); font-weight: 600; text-align: right; padding-right: 8px; white-space: nowrap; }
+    .confusion th.col { height: 110px; vertical-align: bottom; padding: 0; }
+    .confusion th.col span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; }
+    .confusion td { width: 46px; height: 40px; text-align: center; border-radius: 6px; color: var(--moon); }
+    .confusion td.diag { outline: 2px solid var(--moon); outline-offset: -2px; }
+    @media (max-width: 700px) { .vs { grid-template-columns: 1fr; } .live-row { grid-template-columns: 1fr; gap: 6px; } }
     @media (max-width: 700px) { .genre-row { grid-template-columns: 1fr; } }
 
     /* ---------- the catalog card game ---------- */
@@ -202,7 +222,7 @@
 <section class="section">
     <div class="section-head">
         <div><span class="label">through the years</span><h2>Are covers getting darker?</h2></div>
-        <p class="note">Average brightness of covers by the decade the book was first published. Taller is brighter. ⚠ Careful: this compares the year a book was written, not the year its cover was made (see "What I learned").</p>
+        <p class="note">Average brightness of covers by the decade the book was first published. Taller is brighter. Careful: this compares the year a book was written, not the year its cover was made (see "What I learned").</p>
     </div>
     {% set top = data.decades | map(attribute="brightness") | max %}
     <div class="decades panel">
@@ -213,6 +233,64 @@
             </div>
         {% endfor %}
     </div>
+</section>
+{% endif %}
+
+{% if live %}
+<section class="section" id="people">
+    <div class="section-head">
+        <div><span class="label">part two · live data</span><h2>People against the machine</h2></div>
+        <p class="note">The game above is also an experiment. When you guess a cover from its colors alone, your first answer is saved without your name. Here is how real readers do against the machine on the very same covers.</p>
+    </div>
+    {% if live.total %}
+        <div class="vs panel">
+            <div><b>{{ live.people_pct }}%</b><span>people</span><small>95% range: {{ live.people_ci[0] }}–{{ live.people_ci[1] }}%</small></div>
+            <div><b>{{ live.machine_pct }}%</b><span>the machine</span><small>95% range: {{ live.machine_ci[0] }}–{{ live.machine_ci[1] }}%</small></div>
+            <div><b>{{ live.chance_pct }}%</b><span>random guessing</span><small>1 of 8 genres</small></div>
+        </div>
+        <p class="note small-note">{{ live.total }} {{ "guess" if live.total == 1 else "guesses" }} from {{ live.players }} {{ "reader" if live.players == 1 else "readers" }}. Only the first guess of each reader on each cover counts.
+        {% if live.total < 200 %}This is early data: with so few guesses the ranges are wide, so don't trust small differences yet.{% endif %}</p>
+
+        <div class="panel live-genres">
+            {% for g in live.genres %}
+                <div class="live-row">
+                    <div><strong>{{ g.name }}</strong><small>{{ g.n }} {{ "guess" if g.n == 1 else "guesses" }}</small></div>
+                    {% if g.n %}
+                        <div>
+                            <div class="bar-line"><span>people</span>
+                                <span class="bar ci-bar"><b style="width: {{ g.people_pct }}%"></b><i style="left: {{ g.people_ci[0] }}%; width: {{ g.people_ci[1] - g.people_ci[0] }}%"></i></span>
+                                <span>{{ g.people_pct }}%</span></div>
+                            <div class="bar-line"><span>the machine</span>
+                                <span class="bar"><b class="machine" style="width: {{ g.machine_pct }}%"></b></span>
+                                <span>{{ g.machine_pct }}%</span></div>
+                            {% if g.mistaken_for %}<small>most often mistaken for {{ g.mistaken_for }}</small>{% endif %}
+                        </div>
+                    {% else %}
+                        <div><small>no guesses yet</small></div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="section-head" style="margin-top: 34px;">
+            <div><span class="label">what people confuse</span><h3 style="margin: 0;">The confusion table</h3></div>
+            <p class="note">Each row is the real genre of a cover, each column is what people answered. The darker the cell, the more often. A perfect reader would fill only the diagonal.</p>
+        </div>
+        <div class="panel confusion-wrap">
+            <table class="confusion">
+                <tr><th></th>{% for n in live.names %}<th class="col"><span>{{ n }}</span></th>{% endfor %}</tr>
+                {% for row in live.confusion %}
+                    {% set r = loop.index %}
+                    <tr><th>{{ row.name }}</th>
+                        {% for v in row.cells %}<td class="{{ 'diag' if loop.index == r }}" style="background: rgba(200, 194, 255, {{ (v / 100 * 0.9 + 0.04) | round(2) }})">{{ v if row.n else "" }}</td>{% endfor %}
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <p class="note small-note"><a href="/research/guesses.csv">Download the raw data (CSV)</a> to check my numbers. It has no reader ids, only the answers.</p>
+    {% else %}
+        <div class="panel finding">No guesses yet. Open today's drawer above and your answer becomes data point no. 1.</div>
+    {% endif %}
 </section>
 {% endif %}
 

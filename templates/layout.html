@@ -344,8 +344,9 @@
             .top { position: relative; padding-top: 12px; padding-bottom: 12px; }
             .logo { font-size: 17px; gap: 9px; }
             .logo .moon { width: 28px; height: 28px; }
-            .nav { gap: 0; }
-            .nav a { padding: 7px 8px; font-size: 13px; }
+            .nav { gap: 0; order: 2; width: 100%; margin-left: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+            .nav::-webkit-scrollbar { display: none; }
+            .nav a { padding: 7px 8px; font-size: 13px; flex: none; }
             .grid { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; }
             .add-btn { opacity: 1; transform: scale(1); }
             .section { margin-top: 56px; }

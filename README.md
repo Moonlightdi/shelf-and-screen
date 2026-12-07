@@ -34,6 +34,7 @@ The same data powers **today's drawer** (`/daily`): five covers a day, the same 
 
 ## Recent updates
 
+- **People against the machine:** the cover game is also an experiment. The first guess of every reader is saved anonymously, and `/research` compares people with the color-only machine by genre, with 95% confidence intervals (Wilson score) and a confusion table of what people mix up. The raw answers can be downloaded as a CSV at `/research/guesses.csv`.
 - The reader opens whole books, with a chapter menu, a "go to page" box and an estimate of how long is left.
 - Books are matched by title and author, so a modern book is never swapped for an old one with the same name.
 - A "continue reading" card on the home page, and search by author as well as by title.

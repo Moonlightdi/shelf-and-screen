@@ -618,6 +618,76 @@ def guess_stats_api():
     return jsonify(guess_stats())
 
 
+# Only the first guess of each reader on each cover counts: a reader who meets
+# the same cover again already knows the answer.
+FIRST_GUESSES = """
+    SELECT * FROM guesses WHERE id IN (SELECT MIN(id) FROM guesses GROUP BY visitor, cover_id)
+"""
+
+
+def wilson(hits, n, z=1.96):
+    """95% confidence interval for a share (Wilson score), in percent"""
+    if not n:
+        return None, None
+    p = hits / n
+    middle = (p + z * z / (2 * n)) / (1 + z * z / n)
+    spread = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return round(100 * max(0, middle - spread)), round(100 * min(1, middle + spread))
+
+
+def people_vs_machine():
+    """Part 2 of the research: real readers against the color-only machine, by genre"""
+    db = notes_db()
+    rows = db.execute(f"SELECT genre, guess, correct, computer_correct, visitor FROM ({FIRST_GUESSES})").fetchall()
+    db.close()
+    total = len(rows)
+    result = {"total": total, "players": len({r["visitor"] for r in rows}), "genres": [], "confusion": []}
+    if not total:
+        return result
+    people = sum(r["correct"] for r in rows)
+    machine = sum(r["computer_correct"] for r in rows)
+    result.update({
+        "people_pct": round(100 * people / total), "people_ci": wilson(people, total),
+        "machine_pct": round(100 * machine / total), "machine_ci": wilson(machine, total),
+        "chance_pct": round(100 / len(GENRES)),
+    })
+    for key, name in GENRES.items():
+        g = [r for r in rows if r["genre"] == key]
+        n = len(g)
+        hits = sum(r["correct"] for r in g)
+        bot = sum(r["computer_correct"] for r in g)
+        wrong = {}
+        for r in g:
+            if not r["correct"]:
+                wrong[r["guess"]] = wrong.get(r["guess"], 0) + 1
+        mistaken = max(wrong, key=wrong.get) if wrong else None
+        result["genres"].append({
+            "name": name, "n": n,
+            "people_pct": round(100 * hits / n) if n else None, "people_ci": wilson(hits, n),
+            "machine_pct": round(100 * bot / n) if n else None,
+            "mistaken_for": GENRES[mistaken] if mistaken else None,
+        })
+        # one row of the confusion table: what people answered when the cover was this genre
+        result["confusion"].append({
+            "name": name, "n": n,
+            "cells": [round(100 * sum(1 for r in g if r["guess"] == other) / n) if n else 0 for other in GENRES],
+        })
+    result["names"] = list(GENRES.values())
+    return result
+
+
+@app.route("/research/guesses.csv")
+def guesses_csv():
+    """The raw data of part 2, open for anyone to check. No reader ids, only answers."""
+    db = notes_db()
+    rows = db.execute(f"SELECT day, cover_id, genre, guess, correct, computer_correct FROM ({FIRST_GUESSES}) ORDER BY id").fetchall()
+    db.close()
+    lines = ["day,cover_id,genre,guess,correct,computer_correct"]
+    lines += [",".join(str(r[k]) for k in ("day", "cover_id", "genre", "guess", "correct", "computer_correct")) for r in rows]
+    return Response("\n".join(lines) + "\n", mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=shelf-and-screen-guesses.csv"})
+
+
 @app.route("/research")
 @app.route("/daily")
 def research():
@@ -628,7 +698,7 @@ def research():
     except (OSError, ValueError):
         data = None
     count("research")
-    return render_template("research.html", data=data, daily=request.path == "/daily")
+    return render_template("research.html", data=data, daily=request.path == "/daily", live=people_vs_machine())
 
 
 @app.route("/api/readable/<work_id>")
