@@ -7,8 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
     .card-page { max-width: 760px; margin: 40px auto 60px; }
-    .card-page h1 { margin: 6px 0 10px; }
-    .card-page .lead { color: var(--silver); margin: 0 0 30px; max-width: 620px; }
+    .card-page h1 { margin: 6px 0 10px; text-align: center; }
+    .card-page .lead { color: var(--silver); margin: 0 auto 30px; max-width: 620px; text-align: center; }
 
     .lcard { position: relative; max-width: 560px; margin: 0 auto 26px; padding: 26px 32px 70px 84px;
         background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 29px, #d9cdb0 29px 30px); color: #2b2118;
@@ -30,59 +30,63 @@
     .open-form input { font: inherit; font-family: "Special Elite", monospace; letter-spacing: 2px; text-transform: uppercase;
         padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--moon); width: 260px; max-width: 100%; }
     .error { color: #ffb4b4; text-align: center; font-size: 14px; min-height: 20px; margin-top: 10px; }
-    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 34px; }
-    .facts div { padding: 18px; }
-    .facts b { display: block; margin-bottom: 6px; }
-    .facts span { color: var(--silver); font-size: 14px; line-height: 1.5; }
     .or { text-align: center; color: var(--silver); margin: 22px 0 6px; }
     [hidden] { display: none !important; }
-    @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } .lcard { padding: 22px 20px 26px 40px; } .lcard::before { left: 22px; } .lcard .stamp { position: static; display: inline-block; margin-top: 12px; } }
+    .lcard .signed { font-size: 13px; color: #6b5a48; margin-top: 6px; }
+    /* a fresh card waiting for its number */
+    .lcard.blank .number, .lcard.blank .row { color: #a89880; }
+    .lcard.blank .stamp, .lcard .stamp.waiting { opacity: 0; }
+    .lcard.issued { animation: slide-in 0.7s var(--ease) both; }
+    .lcard .stamp.thump { animation: thump 0.45s cubic-bezier(.2, .9, .3, 1.4) both; }
+    .lcard.shake { animation: shake 0.25s linear; }
+    .number .caret { display: inline-block; width: 2px; height: 0.9em; background: #2b2118; margin-left: 2px; vertical-align: -0.1em; animation: blink 0.8s steps(1) infinite; }
+    @keyframes thump { from { opacity: 0; transform: rotate(-9deg) scale(2.6); } to { opacity: 0.8; transform: rotate(-9deg) scale(1); } }
+    @keyframes shake { 0%, 100% { transform: rotate(-0.6deg); } 30% { transform: rotate(-0.6deg) translateY(3px); } 60% { transform: rotate(-0.4deg) translateY(-1px); } }
+    @keyframes slide-in { from { opacity: 0; transform: translateY(24px) rotate(-3deg); } to { opacity: 1; transform: rotate(-0.6deg); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .lcard, .lcard .stamp { animation: none !important; } }
+    .linkish { background: none; border: 0; color: var(--silver); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 4px; }
+    @media (max-width: 700px) { .lcard { padding: 22px 20px 26px 40px; } .lcard::before { left: 22px; } .lcard .stamp { position: static; display: inline-block; margin-top: 12px; } }
 </style>
 {% endblock %}
 
 {% block main %}
 <section class="card-page">
-    <span class="label">your library card</span>
-    <h1>Keep your shelf on every device</h1>
-    <p class="lead">A library card saves your shelf, bookmarks and game results, so they don't disappear when you change phones or clear your browser. No name, no email, no password: just a card number.</p>
+    <h1>Your library card</h1>
+    <p class="lead">Every reader of the night library gets one. It keeps your books safe, on any phone or computer. No sign-up, no password.</p>
+
+    <div class="lcard blank" id="lcard">
+        <div class="ctop"><span>SHELF &amp; SCREEN</span><span>NIGHT LIBRARY</span></div>
+        <div class="kind">reader's card</div>
+        <div class="number" id="number">MOON-····-····</div>
+        <div class="row"><span id="since">member since ________</span><span id="books"></span></div>
+        <div class="row"><span id="pages"></span><span></span></div>
+        <div class="signed">issued by the night librarian ☾</div>
+        <span class="stamp" id="stamp">NO SIGN-UP</span>
+    </div>
 
     <!-- no card yet -->
     <div id="no-card" hidden>
         <div class="actions">
-            <button class="btn primary" id="get-card">get my library card</button>
+            <button class="btn primary" id="get-card">get my card</button>
         </div>
-        <p class="or">already have a card?</p>
-        <form class="open-form" id="open-form">
+        <p class="or"><button class="linkish" id="have-one" type="button">I already have a card</button></p>
+        <form class="open-form" id="open-form" hidden>
             <input id="open-code" placeholder="MOON-XXXX-XXXX" autocomplete="off" aria-label="your card number">
-            <button class="btn" type="submit">open my card</button>
+            <button class="btn primary" type="submit">open</button>
         </form>
         <p class="error" id="open-error"></p>
     </div>
 
-    <!-- the card -->
+    <!-- the card is yours -->
     <div id="has-card" hidden>
-        <div class="lcard" id="lcard">
-            <div class="ctop"><span>SHELF &amp; SCREEN</span><span>NIGHT LIBRARY</span></div>
-            <div class="kind">reader's card</div>
-            <div class="number" id="number"></div>
-            <div class="row"><span id="since"></span><span id="books"></span></div>
-            <div class="row"><span id="pages"></span><span></span></div>
-            <span class="stamp">NO NAME NEEDED</span>
-        </div>
         <div class="actions">
-            <button class="btn primary" id="copy">copy the number</button>
-            <button class="btn" id="save-pic">save the card as a picture</button>
-            <a class="btn" href="/shelf">go to my shelf</a>
+            <button class="btn primary" id="copy">copy number</button>
+            <button class="btn" id="save-pic">save picture</button>
         </div>
         <div class="status" id="status"></div>
-        <p class="note" style="text-align: center;">On another phone or computer, open this page, press "open my card" and type the number. Keep it safe: whoever has the number can see your shelf.</p>
-        <p style="text-align: center; margin-top: 18px;"><button class="btn" id="forget" style="font-size: 13px;">remove the card from this device</button></p>
-    </div>
-
-    <div class="facts">
-        <div class="panel"><b>Nothing personal</b><span>The site never asks who you are. The card number is random and leads to no one.</span></div>
-        <div class="panel"><b>Follows you</b><span>Your shelf, the page you stopped on, and your daily drawers, on every device.</span></div>
-        <div class="panel"><b>Never lost twice</b><span>If two devices changed things, both are kept: no book falls off the shelf.</span></div>
+        <p class="note" style="text-align: center;">On another device: open this page → "I already have a card" → type the number.</p>
+        <p style="text-align: center; margin-top: 18px;"><button class="linkish" id="forget">remove from this device</button></p>
     </div>
 </section>
 {% endblock %}
@@ -103,7 +107,13 @@
         const code = libraryCard.code();
         $("no-card").hidden = !!code;
         $("has-card").hidden = !code;
-        if (!code) return;
+        $("lcard").classList.toggle("blank", !code);
+        if (!code) {
+            $("number").textContent = "MOON-····-····";
+            $("since").textContent = "member since ________";
+            $("books").textContent = ""; $("pages").textContent = "";
+            return;
+        }
         $("number").textContent = code;
         let since = "";
         try { since = localStorage.getItem("library-card-since") || ""; } catch (e) {}
@@ -115,16 +125,55 @@
         $("pages").textContent = pages ? pages + " pages read" : "";
         let saved = "";
         try { saved = localStorage.getItem("library-card-saved"); } catch (e) {}
-        $("status").textContent = saved ? "saved to your card " + ago(saved) : "";
+        $("status").textContent = saved ? "saved " + ago(saved) : "";
     }
 
+    // the number is typed in like on an old typewriter, then the librarian stamps it
+    function typeOut(el, text, speed) {
+        return new Promise(function(done) {
+            const quick = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (quick) { el.textContent = text; return done(); }
+            let i = 0;
+            el.innerHTML = '<span class="caret"></span>';
+            (function next() {
+                if (i > text.length) { el.textContent = text; return done(); }
+                el.textContent = text.slice(0, i);
+                const caret = document.createElement("span"); caret.className = "caret"; el.appendChild(caret);
+                i++;
+                setTimeout(next, text[i - 1] === "-" ? speed * 3 : speed);
+            })();
+        });
+    }
+    function wait(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
     $("get-card").addEventListener("click", function(e) {
-        e.currentTarget.disabled = true;
+        const button = e.currentTarget;
+        button.disabled = true;
+        button.textContent = "the librarian is writing…";
         libraryCard.create().then(function(card) {
             if (!card.code) throw new Error();
+            $("stamp").classList.add("waiting");
+            $("lcard").classList.remove("blank");
+            return typeOut($("number"), card.code, 90)
+                .then(function() { return typeOut($("since"), "member since " + new Date().toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}).toLowerCase(), 25); })
+                .then(function() { return wait(250); })
+                .then(function() {
+                    $("stamp").classList.remove("waiting");
+                    $("stamp").classList.add("thump");
+                    setTimeout(function() { $("lcard").classList.add("shake"); }, 300);
+                    return wait(700);
+                });
+        }).then(function() {
             show();
-            $("status").textContent = "your card is ready. Copy the number or save the picture, so you never lose it.";
-        }).catch(function() { e.currentTarget.disabled = false; $("open-error").textContent = "The library didn't answer. Try again in a minute."; });
+            $("status").textContent = "Welcome to the night library. Keep your number safe.";
+        }).catch(function() {
+            button.disabled = false; button.textContent = "get my card";
+            $("open-error").textContent = "The library didn't answer. Try again in a minute.";
+        });
+    });
+
+    $("have-one").addEventListener("click", function() {
+        $("open-form").hidden = false; $("have-one").hidden = true; $("open-code").focus();
     });
 
     $("open-form").addEventListener("submit", function(e) {
@@ -139,7 +188,7 @@
     $("copy").addEventListener("click", function(e) {
         const btn = e.currentTarget;
         navigator.clipboard.writeText(libraryCard.code()).then(function() {
-            btn.textContent = "copied"; setTimeout(function() { btn.textContent = "copy the number"; }, 1500);
+            btn.textContent = "copied"; setTimeout(function() { btn.textContent = "copy number"; }, 1500);
         }).catch(function() {});
     });
 
