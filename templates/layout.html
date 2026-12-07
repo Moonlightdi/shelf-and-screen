@@ -434,6 +434,26 @@
         .cover.no-image::before { content: ""; }
         .cover.no-image::after { content: "☾"; display: flex; align-items: center; justify-content: center; font-size: 38px; color: var(--paper); opacity: 0.35; background: none; }
 
+        /* ---------- the New Year season (December 1 – January 10), turned on by static/winter.js ---------- */
+        .garland { position: absolute; left: 0; right: 0; bottom: -22px; height: 30px; pointer-events: none; }
+        .garland svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 24px; }
+        .garland i { position: absolute; top: 14px; width: 7px; height: 11px; margin-left: -3.5px; border-radius: 50% 50% 45% 45%;
+            background: var(--c); box-shadow: 0 0 10px 2px var(--c), 0 0 22px 4px color-mix(in srgb, var(--c) 45%, transparent);
+            animation: glow 3s ease-in-out infinite; }
+        .garland i::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #6b6356; }
+        .garland i:nth-child(odd) { top: 11px; }
+        @keyframes glow { 50% { opacity: 0.45; box-shadow: 0 0 4px 1px var(--c); } }
+        .snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+        .snow-switch { margin-top: 10px; background: none; border: 0; color: inherit; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+        .only-winter, .only-new-year { display: none; }
+        html.winter .only-winter { display: block; }
+        html.winter.new-year .only-new-year { display: inline-block; }
+        html.winter.new-year .not-new-year { display: none; }
+        /* a little snow settles on the moon */
+        html.winter .logo .moon::after { content: ""; position: absolute; left: 3px; right: 3px; top: -1px; height: 9px;
+            border-radius: 50% 50% 40% 40%; background: #fffaf0; opacity: 0.9; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+        html.winter .logo .moon { overflow: visible; }
+
         /* ---------- phone: a slim header and tabs at the bottom, like an app ---------- */
         .tabbar, .search-toggle { display: none; }
         @media (max-width: 700px) {
@@ -627,6 +647,7 @@
     })();  
     </script>
     <script src="/static/card-sync.js"></script>
+    <script src="/static/winter.js"></script>
     {% block scripts %}{% endblock %}
 <script>
     if ("serviceWorker" in navigator) {
