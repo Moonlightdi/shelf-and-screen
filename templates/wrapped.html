@@ -42,6 +42,12 @@
     .final .stats span { font-size: 13px; opacity: 0.8; }
     .final .brand { margin-top: auto; font-family: "Special Elite", monospace; font-size: 14px; opacity: 0.8; }
 
+    .fav { display: flex; align-items: center; gap: 14px; margin: -6px 0 18px; }
+    .fav-dot { width: 54px; height: 54px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 8px 20px rgba(0, 0, 0, 0.4); flex: none; }
+    .fav small { display: block; font-family: "Special Elite", monospace; font-size: 13px; opacity: 0.8; }
+    .fav b { font-family: var(--serif, Georgia, serif); font-size: 26px; font-weight: 600; }
+    .fav-link { color: #fff; font-size: 15px; position: relative; z-index: 2; }
+
     .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
     .controls .hint { width: 100%; text-align: center; color: var(--silver); font-size: 13px; }
 </style>
@@ -69,8 +75,13 @@
         <section class="slide" data-bg="colors">
             <div class="kicker">your colors</div>
             <div class="strip" id="strip"></div>
+            <div class="fav" id="fav" hidden>
+                <span class="fav-dot" id="fav-dot"></span>
+                <span><small>your color of the year</small><b id="fav-name"></b></span>
+            </div>
             <h2 id="type-title"></h2>
             <p id="type-text"></p>
+            <a class="fav-link" id="fav-link" hidden>find more books in this color →</a>
         </section>
 
         <section class="slide" data-bg="reading">
@@ -179,6 +190,24 @@
     }
 
     // ---------- slide 3: colors ----------
+    // the color of the year: the main color that most of the shelf is closest to
+    const NAMED = [["#0b1033", "midnight"], ["#1f3a5f", "deep sea"], ["#4a7fb5", "sky blue"], ["#2e5e3e", "forest"],
+        ["#8fae7b", "sage"], ["#d9b44a", "mustard"], ["#e07a3f", "sunset"], ["#8a1f1f", "blood red"], ["#c74b6b", "rose"],
+        ["#e8b7c8", "blush"], ["#7b5ea7", "lavender"], ["#f3ead8", "old paper"], ["#111111", "ink"], ["#9a9a9a", "fog"]];
+    function near(hex) {
+        const a = rgb(hex); let best = NAMED[0], bestD = Infinity;
+        NAMED.forEach(function(n) { const b = rgb(n[0]); const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (d < bestD) { bestD = d; best = n; } });
+        return best;
+    }
+    if (mainColors.length) {
+        const votes = {};
+        mainColors.forEach(function(c) { const n = near(c); votes[n[1]] = (votes[n[1]] || 0) + 1; });
+        const fav = NAMED.filter(function(n) { return votes[n[1]]; }).sort(function(a, b) { return votes[b[1]] - votes[a[1]]; })[0];
+        $("fav").hidden = false; $("fav-dot").style.background = fav[0]; $("fav-name").textContent = fav[1];
+        $("fav-link").hidden = false; $("fav-link").href = "/colors?c=" + fav[0].slice(1);
+        $("fav-link").addEventListener("click", function(e) { e.stopPropagation(); });
+        window.favoriteColor = fav;
+    }
     colors.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; $("strip").appendChild(s); });
     colors.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; $("final-strip").appendChild(s); });
     if (topMood) {
@@ -290,30 +319,47 @@
     });
     show(0);
 
-    // ---------- save the last card as a 1080 × 1920 picture ----------
+    // ---------- save the last card as a 1080 × 1920 picture: a library catalog card ----------
+    function type_name() { return type; }
     $("save").addEventListener("click", function() {
         const W = 1080, H = 1920, c = document.createElement("canvas");
         c.width = W; c.height = H;
         const g = c.getContext("2d");
+        // the night behind the card
         const grad = g.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, shade(colors[0], 0.4));
-        grad.addColorStop(1, shade(colors[colors.length - 1], 0.25));
+        grad.addColorStop(0, shade(colors[0], 0.35)); grad.addColorStop(1, "#090b22");
         g.fillStyle = grad; g.fillRect(0, 0, W, H);
-        g.fillStyle = "#fff"; g.textAlign = "left";
-        g.font = "36px 'Special Elite', monospace"; g.globalAlpha = 0.85;
-        g.fillText("my Shelf Wrapped · {{ year }}", 90, 200);
-        g.globalAlpha = 1; g.font = "900 104px Nunito, sans-serif";
-        g.fillText("A " + type, 90, 360); g.fillText("reader.", 90, 480);
+        const type = "'Special Elite', 'Courier New', monospace", serif = "Fraunces, Georgia, serif";
+        g.font = "34px " + type; g.fillStyle = "rgba(255,255,255,0.8)"; g.fillText("shelf & screen · the night library", 90, 150);
+        // a library catalog card, slightly tilted
+        g.save(); g.translate(W / 2, 980); g.rotate(-0.025);
+        const x = -450, y = -700, w = 900, h = 1400;
+        g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = 60; g.shadowOffsetY = 24;
+        g.fillStyle = "#f4ecd8"; g.fillRect(x, y, w, h); g.shadowColor = "transparent";
+        g.strokeStyle = "#d9cdb0"; g.lineWidth = 2;
+        for (let ly = y + 70; ly < y + h; ly += 70) { g.beginPath(); g.moveTo(x, ly); g.lineTo(x + w, ly); g.stroke(); }
+        g.strokeStyle = "rgba(186,72,72,0.45)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 100, y); g.lineTo(x + 100, y + h); g.stroke();
+        g.fillStyle = "#8a2b22"; g.font = "30px " + type; g.fillText("SHELF WRAPPED", x + 130, y + 55); g.textAlign = "right"; g.fillText("{{ year }}", x + w - 40, y + 55); g.textAlign = "left";
+        g.fillStyle = "#2b2118"; g.font = "600 92px " + serif; g.fillText("A " + type_name(), x + 130, y + 190); g.fillText("reader.", x + 130, y + 295);
         const stats = $("final-stats").children;
         for (let i = 0; i < stats.length; i++) {
-            const x = 90 + (i % 2) * 460, y = 720 + Math.floor(i / 2) * 300;
-            g.font = "900 120px Nunito, sans-serif"; g.fillText(stats[i].querySelector("b").textContent, x, y);
-            g.font = "40px Nunito, sans-serif"; g.globalAlpha = 0.8; g.fillText(stats[i].querySelector("span").textContent, x, y + 64); g.globalAlpha = 1;
+            const sx = x + 130 + (i % 2) * 380, sy = y + 470 + Math.floor(i / 2) * 210;
+            g.fillStyle = "#2b2118"; g.font = "86px " + type; g.fillText(stats[i].querySelector("b").textContent, sx, sy);
+            g.fillStyle = "#6b5a48"; g.font = "32px " + type; g.fillText(stats[i].querySelector("span").textContent, sx, sy + 52);
         }
-        const w = (W - 180) / colors.length;
-        colors.forEach(function(col, i) { g.fillStyle = col; g.fillRect(90 + i * w, 1360, w + 1, 130); });
-        g.fillStyle = "#fff"; g.font = "36px 'Special Elite', monospace"; g.globalAlpha = 0.85;
-        g.fillText("shelf & screen", 90, 1760);
+        const sw = (w - 170) / colors.length;
+        colors.forEach(function(col, i) { g.fillStyle = col; g.fillRect(x + 130 + i * sw, y + 900, sw + 1, 110); });
+        if (window.favoriteColor) {
+            g.fillStyle = "#6b5a48"; g.font = "32px " + type; g.fillText("color of the year:", x + 130, y + 1100);
+            g.fillStyle = window.favoriteColor[0]; g.beginPath(); g.arc(x + 160, y + 1180, 34, 0, Math.PI * 2); g.fill();
+            g.fillStyle = "#2b2118"; g.font = "600 56px " + serif; g.fillText(window.favoriteColor[1], x + 215, y + 1200);
+        }
+        // the librarian's stamp
+        g.save(); g.translate(x + w - 220, y + h - 130); g.rotate(-0.16);
+        g.strokeStyle = "#2f5a7a"; g.lineWidth = 6; g.globalAlpha = 0.8; g.strokeRect(-150, -45, 300, 90);
+        g.fillStyle = "#2f5a7a"; g.font = "40px " + type; g.textAlign = "center"; g.fillText("WELL READ", 0, 14); g.restore();
+        g.restore();
+        g.fillStyle = "rgba(255,255,255,0.8)"; g.font = "32px " + type; g.textAlign = "left"; g.fillText(location.host + "/wrapped", 90, H - 110);
         c.toBlob(function(blob) {
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob); a.download = "shelf-wrapped-{{ year }}.png"; a.click();
