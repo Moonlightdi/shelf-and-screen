@@ -402,6 +402,9 @@
         .logo em { font-style: italic; font-weight: 500; }
         .label { font-family: var(--type); font-weight: 400; font-size: 13px; letter-spacing: 2px; opacity: 1; color: var(--moonglow); }
 
+        /* "hidden" always means hidden, even on elements that set their own display */
+        [hidden] { display: none !important; }
+
         /* paper tags */
         .btn, .search button { border-radius: 10px; font-weight: 700; letter-spacing: 0.1px; }
         .btn { background: transparent; border: 1px solid rgba(200, 194, 255, 0.32); box-shadow: none; }
