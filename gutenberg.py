@@ -92,10 +92,12 @@ def find_free_book(title, author=None):
         books = [b for b in books if same_author(author, b["authors"])]
     if not books:
         return None
-    # many editions of one book: the oldest one is usually the classic text
+    # many editions of one book: the oldest one is usually the classic text,
+    # the others are kept in case it turns out to be only a part or an excerpt
     found = books[0]
     return {
         "id": found["id"],
+        "others": [b["id"] for b in books[1:4]],
         "title": found["title"],
         "author": found["author"],
         "url": f"https://aleph.pglaf.org/cache/epub/{found['id']}/pg{found['id']}.txt",
@@ -118,16 +120,31 @@ def skip_front_matter(paragraphs):
     return paragraphs
 
 
-def load_pages(book):
-    """Download the text and cut it into pages of paragraphs"""
-    if book["id"] in pages_cache:
-        return pages_cache[book["id"]]
+# Project Gutenberg has several mirrors; if one is down, the next one is tried
+MIRRORS = [
+    "https://aleph.pglaf.org/cache/epub/{id}/pg{id}.txt",
+    "https://www.gutenberg.org/cache/epub/{id}/pg{id}.txt",
+]
+# fewer pages than this looks like a part of a book, not the whole novel
+SHORT_BOOK = 25
 
-    response = requests.get(book["url"], timeout=30)
-    response.raise_for_status()
-    response.encoding = "utf-8"
-    text = response.text.replace("\r\n", "\n")
 
+def download(book_id):
+    """The plain text of one Project Gutenberg book, from the first mirror that answers"""
+    error = None
+    for mirror in MIRRORS:
+        try:
+            response = requests.get(mirror.format(id=book_id), timeout=30)
+            response.raise_for_status()
+            response.encoding = "utf-8"
+            return response.text.replace("\r\n", "\n")
+        except requests.RequestException as e:
+            error = e
+    raise error
+
+
+def make_pages(text):
+    """Cut a Project Gutenberg text into pages of paragraphs"""
     # Keep only the book itself, without the Project Gutenberg header and license
     start = START.search(text, 0, len(text) // 3)
     if start:
@@ -170,6 +187,28 @@ def load_pages(book):
             size = 0
     if page:
         pages.append(page)
+    return pages
+
+
+def load_pages(book):
+    """The whole book, cut into pages.
+
+    If the first edition found is suspiciously short, the other editions of the
+    same book by the same author are checked too, and the longest one wins, so a
+    reader never gets only a part of a novel.
+    """
+    if book["id"] in pages_cache:
+        return pages_cache[book["id"]]
+
+    pages = make_pages(download(book["id"]))
+    if len(pages) < SHORT_BOOK:
+        for other in book.get("others", []):
+            try:
+                longer = make_pages(download(other))
+            except requests.RequestException:
+                continue
+            if len(longer) > len(pages):
+                pages = longer
 
     pages_cache[book["id"]] = pages
     return pages
