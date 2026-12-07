@@ -867,6 +867,9 @@ def admin():
         "notes": number("SELECT COUNT(*) FROM notes WHERE reports < ?", REPORTS_TO_HIDE),
         "places": number("SELECT COUNT(DISTINCT place) FROM notes WHERE place != ''"),
     }
+    db.close()
+    stats["cards"] = card_count()
+    db = notes_db()
     days = db.execute(
         "SELECT day, COUNT(DISTINCT visitor) AS readers FROM events "
         "WHERE day >= ? GROUP BY day ORDER BY day", (week_ago,)
@@ -893,3 +896,5 @@ def admin_delete(note_id):
 
 from extras import extras
 app.register_blueprint(extras)
+from cards import cards, card_count
+app.register_blueprint(cards)

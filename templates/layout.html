@@ -415,7 +415,8 @@
     <footer>
         <span class="moon-line" data-moon-name></span>
         made with ☾ by Diana · book data from Open Library · free books from Project Gutenberg<br>
-        film information courtesy of IMDb (imdb.com), used with permission
+        film information courtesy of IMDb (imdb.com), used with permission<br>
+        <a href="/card" style="color: inherit;">your library card</a>
     </footer>
 
     <div class="loader" id="loader">
@@ -525,6 +526,7 @@
         });
     })();  
     </script>
+    <script src="/static/card-sync.js"></script>
     {% block scripts %}{% endblock %}
 <script>
     if ("serviceWorker" in navigator) {

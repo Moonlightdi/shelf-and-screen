@@ -1,0 +1,180 @@
+{% extends "layout.html" %}
+
+{% block title %}Your library card · Shelf & Screen{% endblock %}
+{% block description %}A library card keeps your shelf, bookmarks and game results on every device. No name, no email, no password.{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+    .card-page { max-width: 760px; margin: 40px auto 60px; }
+    .card-page h1 { margin: 6px 0 10px; }
+    .card-page .lead { color: var(--silver); margin: 0 0 30px; max-width: 620px; }
+
+    .lcard { position: relative; max-width: 560px; margin: 0 auto 26px; padding: 26px 32px 70px 84px;
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 29px, #d9cdb0 29px 30px); color: #2b2118;
+        font-family: "Special Elite", "Courier New", monospace; line-height: 30px; border-radius: 4px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); transform: rotate(-0.6deg); }
+    .lcard::before { content: ""; position: absolute; left: 64px; top: 0; bottom: 0; border-left: 2px solid rgba(186, 72, 72, 0.45); }
+    .lcard .ctop { display: flex; justify-content: space-between; font-size: 13px; color: #8a2b22; letter-spacing: 1px; }
+    .lcard .kind { font-size: 15px; margin-top: 4px; }
+    .lcard .number { font-size: clamp(28px, 6vw, 40px); letter-spacing: 3px; margin: 18px 0 14px; line-height: 1.1; word-break: break-all; }
+    .lcard .row { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; flex-wrap: wrap; }
+    .lcard .stamp { position: absolute; right: 26px; bottom: 18px; border: 3px solid #2f5a7a; color: #2f5a7a; padding: 0 10px;
+        font-size: 16px; letter-spacing: 2px; transform: rotate(-9deg); opacity: 0.75; }
+    .lcard .hole { position: absolute; left: 50%; bottom: 10px; width: 14px; height: 14px; border-radius: 50%;
+        background: var(--night, #0b0d24); transform: translateX(-50%); }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    .status { text-align: center; color: var(--silver); font-size: 14px; min-height: 20px; margin-bottom: 30px; }
+    .open-form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+    .open-form input { font: inherit; font-family: "Special Elite", monospace; letter-spacing: 2px; text-transform: uppercase;
+        padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--moon); width: 260px; max-width: 100%; }
+    .error { color: #ffb4b4; text-align: center; font-size: 14px; min-height: 20px; margin-top: 10px; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 34px; }
+    .facts div { padding: 18px; }
+    .facts b { display: block; margin-bottom: 6px; }
+    .facts span { color: var(--silver); font-size: 14px; line-height: 1.5; }
+    .or { text-align: center; color: var(--silver); margin: 22px 0 6px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 700px) { .facts { grid-template-columns: 1fr; } .lcard { padding: 22px 20px 26px 40px; } .lcard::before { left: 22px; } .lcard .stamp { position: static; display: inline-block; margin-top: 12px; } }
+</style>
+{% endblock %}
+
+{% block main %}
+<section class="card-page">
+    <span class="label">your library card</span>
+    <h1>Keep your shelf on every device</h1>
+    <p class="lead">A library card saves your shelf, bookmarks and game results, so they don't disappear when you change phones or clear your browser. No name, no email, no password: just a card number.</p>
+
+    <!-- no card yet -->
+    <div id="no-card" hidden>
+        <div class="actions">
+            <button class="btn primary" id="get-card">get my library card</button>
+        </div>
+        <p class="or">already have a card?</p>
+        <form class="open-form" id="open-form">
+            <input id="open-code" placeholder="MOON-XXXX-XXXX" autocomplete="off" aria-label="your card number">
+            <button class="btn" type="submit">open my card</button>
+        </form>
+        <p class="error" id="open-error"></p>
+    </div>
+
+    <!-- the card -->
+    <div id="has-card" hidden>
+        <div class="lcard" id="lcard">
+            <div class="ctop"><span>SHELF &amp; SCREEN</span><span>NIGHT LIBRARY</span></div>
+            <div class="kind">reader's card</div>
+            <div class="number" id="number"></div>
+            <div class="row"><span id="since"></span><span id="books"></span></div>
+            <div class="row"><span id="pages"></span><span></span></div>
+            <span class="stamp">NO NAME NEEDED</span>
+        </div>
+        <div class="actions">
+            <button class="btn primary" id="copy">copy the number</button>
+            <button class="btn" id="save-pic">save the card as a picture</button>
+            <a class="btn" href="/shelf">go to my shelf</a>
+        </div>
+        <div class="status" id="status"></div>
+        <p class="note" style="text-align: center;">On another phone or computer, open this page, press "open my card" and type the number. Keep it safe: whoever has the number can see your shelf.</p>
+        <p style="text-align: center; margin-top: 18px;"><button class="btn" id="forget" style="font-size: 13px;">remove the card from this device</button></p>
+    </div>
+
+    <div class="facts">
+        <div class="panel"><b>Nothing personal</b><span>The site never asks who you are. The card number is random and leads to no one.</span></div>
+        <div class="panel"><b>Follows you</b><span>Your shelf, the page you stopped on, and your daily drawers, on every device.</span></div>
+        <div class="panel"><b>Never lost twice</b><span>If two devices changed things, both are kept: no book falls off the shelf.</span></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const $ = function(id) { return document.getElementById(id); };
+    function get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+
+    function ago(iso) {
+        if (!iso) return "";
+        const m = Math.round((Date.now() - new Date(iso)) / 60000);
+        return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago";
+    }
+
+    function show() {
+        const code = libraryCard.code();
+        $("no-card").hidden = !!code;
+        $("has-card").hidden = !code;
+        if (!code) return;
+        $("number").textContent = code;
+        let since = "";
+        try { since = localStorage.getItem("library-card-since") || ""; } catch (e) {}
+        $("since").textContent = since ? "member since " + new Date(since).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}).toLowerCase() : "";
+        const shelf = get("shelf") || [];
+        $("books").textContent = shelf.length + (shelf.length === 1 ? " book" : " books") + " on the shelf";
+        const progress = get("reading:progress") || {};
+        const pages = Object.keys(progress).reduce(function(s, k) { return s + (progress[k].page || 0); }, 0);
+        $("pages").textContent = pages ? pages + " pages read" : "";
+        let saved = "";
+        try { saved = localStorage.getItem("library-card-saved"); } catch (e) {}
+        $("status").textContent = saved ? "saved to your card " + ago(saved) : "";
+    }
+
+    $("get-card").addEventListener("click", function(e) {
+        e.currentTarget.disabled = true;
+        libraryCard.create().then(function(card) {
+            if (!card.code) throw new Error();
+            show();
+            $("status").textContent = "your card is ready. Copy the number or save the picture, so you never lose it.";
+        }).catch(function() { e.currentTarget.disabled = false; $("open-error").textContent = "The library didn't answer. Try again in a minute."; });
+    });
+
+    $("open-form").addEventListener("submit", function(e) {
+        e.preventDefault();
+        $("open-error").textContent = "";
+        libraryCard.open($("open-code").value.trim()).then(function(result) {
+            if (result.status === 200) { location.href = "/shelf"; return; }
+            $("open-error").textContent = result.status === 429 ? "Too many wrong numbers. Wait an hour and try again." : "There is no card with this number. Check the letters and try again.";
+        }).catch(function() { $("open-error").textContent = "The library didn't answer. Try again in a minute."; });
+    });
+
+    $("copy").addEventListener("click", function(e) {
+        const btn = e.currentTarget;
+        navigator.clipboard.writeText(libraryCard.code()).then(function() {
+            btn.textContent = "copied"; setTimeout(function() { btn.textContent = "copy the number"; }, 1500);
+        }).catch(function() {});
+    });
+
+    $("forget").addEventListener("click", function() {
+        libraryCard.send().then(function() { libraryCard.forget(); show(); });
+    });
+
+    // the card as a picture, to keep in the photos
+    $("save-pic").addEventListener("click", function() {
+        const W = 1200, H = 760, c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d");
+        g.fillStyle = "#0b0d24"; g.fillRect(0, 0, W, H);
+        g.save(); g.translate(W / 2, H / 2); g.rotate(-0.01);
+        const x = -520, y = -300, w = 1040, h = 600;
+        g.fillStyle = "#f4ecd8"; g.fillRect(x, y, w, h);
+        g.strokeStyle = "#d9cdb0"; g.lineWidth = 2;
+        for (let ly = y + 60; ly < y + h; ly += 60) { g.beginPath(); g.moveTo(x, ly); g.lineTo(x + w, ly); g.stroke(); }
+        g.strokeStyle = "rgba(186,72,72,0.45)"; g.beginPath(); g.moveTo(x + 110, y); g.lineTo(x + 110, y + h); g.stroke();
+        const font = "'Special Elite', 'Courier New', monospace";
+        g.fillStyle = "#8a2b22"; g.font = "26px " + font;
+        g.fillText("SHELF & SCREEN", x + 140, y + 48); g.textAlign = "right"; g.fillText("NIGHT LIBRARY", x + w - 40, y + 48);
+        g.textAlign = "left"; g.fillStyle = "#2b2118"; g.font = "30px " + font; g.fillText("reader's card", x + 140, y + 108);
+        g.font = "72px " + font; g.fillText(libraryCard.code(), x + 140, y + 260);
+        g.font = "30px " + font; g.fillText($("since").textContent, x + 140, y + 348); g.fillText($("books").textContent, x + 140, y + 408);
+        g.fillStyle = "#6b5a48"; g.font = "24px " + font; g.fillText("open it on any device: " + location.host + "/card", x + 140, y + 528);
+        g.restore();
+        c.toBlob(function(blob) {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob); a.download = "shelf-and-screen-library-card.png"; a.click();
+        });
+    });
+
+    show();
+    if (libraryCard.code()) libraryCard.sync().then(show);
+})();
+</script>
+{% endblock %}

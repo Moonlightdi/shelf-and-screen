@@ -36,10 +36,11 @@ The same data powers **today's drawer** (`/daily`): five covers a day, the same 
 
 ## Tests
 
-`pytest` runs 25 automatic checks: the research dataset (1,200 covers, no duplicates), that the color-only judge beats random guessing, the confidence-interval math, that the reader keeps whole books and drops the license, and that every page of the site opens. GitHub runs them on every commit; the badge at the top shows the result.
+`pytest` runs 30 automatic checks: the research dataset (1,200 covers, no duplicates), that the color-only judge beats random guessing, the confidence-interval math, that the reader keeps whole books and drops the license, and that every page of the site opens. GitHub runs them on every commit; the badge at the top shows the result.
 
 ## Recent updates
 
+- **Library cards** (`/card`): a reader can get a card number like `MOON-7KQ2-M9XA` and open it on any device to get their shelf, bookmarks and game results back. There is no name, email or password: the random number is the key (31^8, almost a trillion combinations), wrong guesses are limited to 30 an hour, and when two devices changed things the shelves are merged so no book is lost.
 - **Quality pass with Google Lighthouse:** 100/100 for accessibility and SEO on the main pages, 97–100 for performance. Every page has a description for search engines, the First lines game no longer jumps while it loads, and the site shows a friendly page instead of crashing when Project Gutenberg is down.
 - **The drawer archive:** every past drawer of the daily game can be opened again (`/daily?n=3`), with your score on each one. Only today's drawer counts for the streak.
 - **Find a book by its color** (`/colors`): pick a color, or tap any spot on a photo, and the site finds the covers closest to it among the 1,200 research covers. Colors are compared in CIE Lab space, which matches how people see color better than plain RGB, and the page shows which genres live in that color. Photos never leave the device.
