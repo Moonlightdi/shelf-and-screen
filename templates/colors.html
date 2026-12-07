@@ -42,9 +42,19 @@
     .c-book .img { aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; position: relative;
         box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4); transition: transform 0.25s var(--ease); }
     .c-book:hover .img { transform: translateY(-4px); }
-    .c-book img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; }
-    .c-book .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; }
-    .c-book .fallback span { flex: 1; }
+    .c-book img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative;
+        opacity: 0; transition: opacity 0.5s var(--ease); }
+    .c-book img.loaded { opacity: 1; }
+    /* until the real cover arrives: a cloth-bound book in the cover's own colors */
+    .c-book .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between;
+        padding: 18px 14px 14px 22px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+    .c-book .fallback::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9px;
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.08)); }
+    .c-book .fallback::after { content: ""; position: absolute; inset: 0;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), transparent 45%, rgba(0, 0, 0, 0.25)); }
+    .c-book .fallback b { position: relative; z-index: 1; font-family: Georgia, "Times New Roman", serif; font-size: 16px;
+        line-height: 1.25; font-weight: normal; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .c-book .fallback i { position: relative; z-index: 1; font-style: normal; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.85; }
     .c-book .strip { display: flex; height: 6px; margin-top: 8px; border-radius: 3px; overflow: hidden; }
     .c-book .strip span { flex: 1; }
     .c-book strong { display: block; font-size: 14px; margin-top: 8px; line-height: 1.3; }
@@ -126,7 +136,8 @@
         // the main color of a cover counts most; a small accent counts less
         return BOOKS.map(function(b) {
             let best = Infinity;
-            b.lab.forEach(function(c, i) { best = Math.min(best, dist(target, c) * (1 + 0.12 * i)); });
+            // a fixed penalty per rank: the main color must be close, an accent only counts if it's much closer
+            b.lab.forEach(function(c, i) { best = Math.min(best, dist(target, c) + 22 * i); });
             return {book: b, score: best};
         }).sort(function(a, b) { return a.score - b.score; }).slice(0, 24);
     }
@@ -137,6 +148,7 @@
     let current = null;
     function choose(hex, name) {
         hex = hex.toLowerCase();
+        if (!name) { const known = SWATCHES.find(function(s) { return s[0] === hex; }); if (known) name = known[1]; }
         current = hex;
         $("current").style.background = hex;
         $("hex").textContent = (name ? name + " · " : "") + hex;
@@ -172,11 +184,16 @@
             a.href = "/search?q=" + encodeURIComponent(b.t);
             const box = document.createElement("div"); box.className = "img";
             const fallback = document.createElement("div"); fallback.className = "fallback";
-            b.p.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; fallback.appendChild(s); });
+            fallback.style.background = "linear-gradient(165deg, " + b.p[0] + " 0%, " + b.p[0] + " 55%, " + (b.p[1] || b.p[0]) + " 100%)";
+            fallback.style.color = textColor(b.p[0]);
+            const ft = document.createElement("b"); ft.textContent = b.t;
+            const fg = document.createElement("i"); fg.textContent = b.g;
+            fallback.appendChild(ft); fallback.appendChild(fg);
             const img = document.createElement("img");
-            img.loading = "lazy"; img.alt = b.t;
-            img.src = "https://covers.openlibrary.org/b/id/" + b.id + "-M.jpg";
+            img.alt = b.t;
+            img.onload = function() { img.classList.add("loaded"); };
             img.onerror = function() { img.remove(); };
+            img.src = "https://covers.openlibrary.org/b/id/" + b.id + "-M.jpg";
             box.appendChild(fallback); box.appendChild(img);
             const strip = document.createElement("div"); strip.className = "strip";
             b.p.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; strip.appendChild(s); });
