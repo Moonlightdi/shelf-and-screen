@@ -103,3 +103,19 @@ def test_same_colors_finds_lookalike_covers():
     twins = site.same_colors(["#8a1f1f", "#111111", "#d9c8a0"], "Some Title")
     assert len(twins) == 6
     assert len({t["title"] for t in twins}) == 6
+
+
+def test_new_year_season_is_december_to_january_10():
+    from datetime import date
+    import app as site
+    assert site.is_winter(date(2026, 12, 1)) and site.is_winter(date(2027, 1, 10))
+    assert not site.is_winter(date(2026, 11, 30)) and not site.is_winter(date(2027, 1, 11))
+
+
+def test_winter_shelf_can_be_previewed(client, monkeypatch):
+    import app as site
+    book = {"id": "OL1W", "title": "A Christmas Carol", "author": "Charles Dickens", "cover": ""}
+    monkeypatch.setattr(site, "get_shelf", lambda books: [book])
+    response = client.get("/?season=winter")
+    assert response.status_code == 200
+    assert b"Winter reading" in response.data

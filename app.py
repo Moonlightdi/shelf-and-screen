@@ -150,6 +150,26 @@ def tonights_picks(day=None):
 
 
 # The secret shelf: it only appears after midnight
+# The winter shelf: from December 1 to January 10 the library gets ready for the New Year.
+# All of these are free to read here (public domain).
+WINTER_BOOKS = [
+    ("A Christmas Carol", "Charles Dickens"),
+    ("The Nutcracker and the Mouse King", "E. T. A. Hoffmann"),
+    ("The Snow Queen", "Hans Christian Andersen"),
+    ("The Gift of the Magi", "O. Henry"),
+    ("Little Women", "Louisa May Alcott"),
+    ("The Night Before Christmas", "Clement Clarke Moore"),
+    ("The Chimes", "Charles Dickens"),
+    ("The Little Match Girl", "Hans Christian Andersen"),
+]
+
+
+def is_winter(day=None):
+    """December 1 to January 10: the New Year season"""
+    day = day or datetime.now(timezone.utc).date()
+    return (day.month == 12) or (day.month == 1 and day.day <= 10)
+
+
 NIGHT_BOOKS = [
     ("Frankenstein", "Mary Shelley"),
     ("Carmilla", "Joseph Sheridan Le Fanu"),
@@ -398,7 +418,7 @@ def is_admin(key):
 
 def warm_up():
     """When the site starts, quietly prepare the home page books and their colors"""
-    shelf = get_shelf(tonights_picks() + NIGHT_BOOKS)
+    shelf = get_shelf(tonights_picks() + NIGHT_BOOKS + (WINTER_BOOKS if is_winter() else []))
     for book in shelf:
         try:
             get_book(book["id"])
@@ -446,7 +466,9 @@ def index():
     return render_template(
         "index.html",
         books=get_shelf(tonights_picks()),
-        night_books=get_shelf(NIGHT_BOOKS)
+        night_books=get_shelf(NIGHT_BOOKS),
+        # ?season=winter shows the New Year look on any day (for testing)
+        winter_books=get_shelf(WINTER_BOOKS) if is_winter() or request.args.get("season") == "winter" else []
     )
 
 

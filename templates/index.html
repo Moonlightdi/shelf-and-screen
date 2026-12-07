@@ -92,11 +92,29 @@
     .continue small { color: var(--silver); }
     .continue-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
     .continue-bar span { display: block; height: 100%; background: var(--moon); }
+    /* the winter shelf: a warm window in the night */
+    .winter-shelf { position: relative; padding: clamp(22px, 4vw, 40px); border-radius: 18px; overflow: hidden;
+        background: radial-gradient(700px 300px at 15% 0%, rgba(255, 196, 107, 0.16), transparent 70%),
+                    radial-gradient(600px 300px at 100% 100%, rgba(159, 224, 181, 0.08), transparent 70%),
+                    rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 207, 107, 0.22); }
+    .winter-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 30px; flex-wrap: wrap; }
+    .winter-head .note { margin: 0; }
+    .ny-card { position: relative; min-width: 190px; padding: 14px 22px 16px; transform: rotate(2deg);
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 25px, #d9cdb0 25px 26px); color: #2b2118;
+        font-family: var(--type); border-radius: 3px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4); text-align: center; }
+    .ny-card::before { content: ""; position: absolute; top: -9px; left: 50%; width: 46px; height: 18px; transform: translateX(-50%) rotate(-3deg);
+        background: rgba(255, 207, 107, 0.55); }
+    .ny-top { display: block; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8a2b22; }
+    .ny-card b { display: block; font-size: 56px; line-height: 1.05; font-weight: 400; }
+    .ny-card #ny-unit { font-size: 14px; color: #6b5a48; }
+    @media (max-width: 700px) { .ny-card { margin: 0 auto; } }
 </style>
 
 <section class="hero">
     <div>
-        <span class="label rise only-day">a library under the moonlight</span>
+        <span class="label rise only-day not-new-year">a library under the moonlight</span>
+        <span class="label rise only-new-year">happy new year from the night library</span>
         <span class="label rise only-midnight">the library after midnight</span>
         <h1 class="rise" style="animation-delay: 0.1s">Books under <span>the moonlight</span></h1>
         <p class="note rise" style="animation-delay: 0.2s">
@@ -129,6 +147,37 @@
         </span>
     </a>
 </section>
+
+{% if winter_books %}
+<section class="section only-winter" id="winter">
+    <div class="winter-shelf">
+        <div class="winter-head">
+            <div>
+                <span class="label">the library is getting ready for the new year</span>
+                <h2 id="ny-title">Winter reading</h2>
+                <p class="note">Snow outside, a lamp on the table. Stories that are best read in December, all of them free to read here.</p>
+            </div>
+            <div class="ny-card" aria-live="polite">
+                <span class="ny-top">countdown</span>
+                <b id="ny-count">·</b>
+                <span id="ny-unit"></span>
+            </div>
+        </div>
+        <div class="grid">
+            {% for book in winter_books %}
+                <div class="card rise" style="animation-delay: {{ loop.index0 * 0.06 }}s">
+                    <a href="/book/{{ book.id }}">
+                        <div class="cover"><img src="{{ book.cover }}" alt="Cover of {{ book.title }}" loading="lazy"></div>
+                        <strong>{{ book.title }}</strong>
+                        <span>{{ book.author }}</span>
+                    </a>
+                    <button class="add-btn" data-id="{{ book.id }}" title="add to my shelf">+</button>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <section class="section only-midnight">
     <div class="midnight-shelf">
