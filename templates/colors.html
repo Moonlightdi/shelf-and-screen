@@ -42,7 +42,7 @@
     .c-book .img { aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; position: relative;
         box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4); transition: transform 0.25s var(--ease); }
     .c-book:hover .img { transform: translateY(-4px); }
-    .c-book img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative;
+    .c-book img { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; inset: 0; z-index: 2;
         opacity: 0; transition: opacity 0.5s var(--ease); }
     .c-book img.loaded { opacity: 1; }
     /* until the real cover arrives: a cloth-bound book in the cover's own colors */
@@ -193,7 +193,9 @@
             img.alt = b.t;
             img.onload = function() { img.classList.add("loaded"); };
             img.onerror = function() { img.remove(); };
-            img.src = "https://covers.openlibrary.org/b/id/" + b.id + "-M.jpg";
+            const base = "https://covers.openlibrary.org/b/id/" + b.id;
+            img.srcset = base + "-M.jpg 1x, " + base + "-L.jpg 2x";
+            img.src = base + "-M.jpg";
             box.appendChild(fallback); box.appendChild(img);
             const strip = document.createElement("div"); strip.className = "strip";
             b.p.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; strip.appendChild(s); });

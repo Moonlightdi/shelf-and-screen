@@ -540,5 +540,27 @@
         }
     }
 </script>
+<script>
+    // Sharper covers: on high-resolution screens (phones, retina laptops) ask Open Library
+    // for the large original instead of the medium preview. Small screens keep the fast one.
+    (function() {
+        const MEDIUM = /^(https:\/\/covers\.openlibrary\.org\/b\/id\/\d+)-M\.jpg$/;
+        function sharpen(img) {
+            const m = MEDIUM.exec(img.getAttribute("src") || "");
+            if (m && !img.srcset) img.srcset = m[1] + "-M.jpg 1x, " + m[1] + "-L.jpg 2x";
+        }
+        function scan(root) {
+            if (root.tagName === "IMG") sharpen(root);
+            if (root.querySelectorAll) root.querySelectorAll("img").forEach(sharpen);
+        }
+        scan(document);
+        new MutationObserver(function(changes) {
+            changes.forEach(function(c) {
+                if (c.type === "attributes") sharpen(c.target);
+                c.addedNodes.forEach(scan);
+            });
+        }).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ["src"]});
+    })();
+</script>
 </body>
 </html>
