@@ -40,6 +40,9 @@ BAD_WORDS = re.compile(
 )
 
 # Books for the "tonight's picks" shelf on the home page: (title, author)
+# The first day of the daily drawer (and of the nightly picks)
+DAILY_START = datetime(2026, 11, 24, tzinfo=timezone.utc).date()
+
 # Tonight's picks: eight books from this list, a different set every night,
 # the same for everyone (like the daily drawer). All of them are classics.
 PICKS_POOL = [
@@ -696,7 +699,6 @@ def guess_answer():
     })
 
 
-DAILY_START = datetime(2026, 11, 24, tzinfo=timezone.utc).date()
 
 
 @app.route("/api/daily")

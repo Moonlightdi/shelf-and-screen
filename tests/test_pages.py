@@ -83,3 +83,10 @@ def test_no_book_repeats_until_every_book_had_its_night():
     for k in range(nights):
         seen += site.tonights_picks(site.DAILY_START + timedelta(days=k))
     assert len(seen) == len(set(seen))
+
+
+def test_warm_up_works_when_the_site_starts(monkeypatch):
+    # it runs in a thread at startup, so an error there would be silent
+    import app as site
+    monkeypatch.setattr(site, "get_shelf", lambda books: [])
+    site.warm_up()
