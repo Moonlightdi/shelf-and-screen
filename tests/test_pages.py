@@ -63,3 +63,8 @@ def test_short_reads_survive_when_gutenberg_is_down(client, monkeypatch):
 def test_every_page_has_a_description(client):
     for path in ("/", "/research", "/colors"):
         assert b'<meta name="description"' in client.get(path).data
+
+
+def test_pages_are_sent_as_gzip(client):
+    response = client.get("/", headers={"Accept-Encoding": "gzip, deflate, br, zstd"})
+    assert response.headers.get("Content-Encoding") in (None, "gzip")

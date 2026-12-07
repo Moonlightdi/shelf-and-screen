@@ -24,6 +24,9 @@ app = Flask(__name__)
 try:
     # pages are sent gzip-compressed, which makes them several times smaller
     from flask_compress import Compress
+    # only gzip: newer formats (zstd, brotli) break behind some proxies,
+    # like the Codespaces preview, and gzip already makes pages ~5x smaller
+    app.config["COMPRESS_ALGORITHM"] = "gzip"
     Compress(app)
 except ImportError:
     pass
