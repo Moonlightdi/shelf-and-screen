@@ -1,5 +1,5 @@
 // Shelf & Screen service worker: keeps the app working when the internet is gone.
-const CACHE = "shelf-v1";
+const CACHE = "shelf-v2";
 const SHELL = ["/offline", "/static/sky.js", "/static/music.js", "/static/listen.js", "/static/icons/icon-192.png"];
 
 self.addEventListener("install", function(e) {
@@ -21,8 +21,11 @@ self.addEventListener("fetch", function(e) {
     // pages: try the internet first, keep a copy, and fall back to the copy or the offline page
     if (req.mode === "navigate") {
         e.respondWith(fetch(req).then(function(res) {
-            const copy = res.clone();
-            caches.open(CACHE).then(function(c) { c.put(req, copy); });
+            // keep only normal, complete pages; redirects (for example to a login) pass through untouched
+            if (res.ok && res.type === "basic") {
+                const copy = res.clone();
+                caches.open(CACHE).then(function(c) { c.put(req, copy); }).catch(function() {});
+            }
             return res;
         }).catch(function() {
             return caches.match(req).then(function(hit) { return hit || caches.match("/offline"); });

@@ -528,7 +528,16 @@
     {% block scripts %}{% endblock %}
 <script>
     if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function() { navigator.serviceWorker.register("/sw.js").catch(function() {}); });
+        // Previews (Codespaces, localhost) sit behind a login that a service worker
+        // can't pass, so the offline mode only runs on the real site.
+        const preview = /\.github\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+        if (preview) {
+            navigator.serviceWorker.getRegistrations().then(function(list) {
+                list.forEach(function(r) { r.unregister(); });
+            }).catch(function() {});
+        } else {
+            window.addEventListener("load", function() { navigator.serviceWorker.register("/sw.js").catch(function() {}); });
+        }
     }
 </script>
 </body>
