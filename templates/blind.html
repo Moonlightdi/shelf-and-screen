@@ -186,7 +186,7 @@
             <h1>{{ info.title }}</h1>
             <p class="author">by {{ book.author }}</p>
             {% if mood %}
-                <div class="vibe panel">{{ mood.emoji }} {{ mood.name }}</div>
+                <div class="vibe panel">{{ mood.name }}</div>
             {% endif %}
             <p class="note">{{ info.description | truncate(260) }}</p>
             <div class="blind-actions">

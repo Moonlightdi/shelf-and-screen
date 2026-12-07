@@ -108,7 +108,7 @@
         </div>
         <div class="sky-controls">
             <input id="sky-name" maxlength="28" placeholder="name your constellation… (your name works too)">
-            <button class="btn primary" id="download-btn">download my sky ✧</button>
+            <button class="btn primary" id="download-btn">download my sky</button>
             <a class="btn" href="/wrapped">my Shelf Wrapped</a>
         </div>
     </section>
@@ -126,11 +126,10 @@
 </div>
 
 <div id="no-books" class="empty panel rise" hidden>
-    <div style="font-size: 46px;">✦</div>
     <h2>Your sky is still empty</h2>
     <p class="note" style="margin: 0 auto 24px;">Every book you add becomes a star. Add a few, and they will become your own constellation.</p>
-    <a href="/" class="btn primary">find a book ☾</a>
-    <a href="/blind" class="btn">blind date ✧</a>
+    <a href="/" class="btn primary">find a book</a>
+    <a href="/blind" class="btn">blind date</a>
 </div>
 
 {% endblock %}
@@ -452,7 +451,7 @@
         c.font = "700 36px Nunito, sans-serif";
         c.fillStyle = "#f4f1ff";
         shelf.slice(0, 6).forEach(function(book, i) {
-            c.fillText("✦  " + wrapText(c, book.title, W - 240), W / 2, 1500 + i * 58);
+            c.fillText(wrapText(c, book.title, W - 240), W / 2, 1500 + i * 58);
         });
         if (shelf.length > 6) {
             c.fillStyle = "#a9b3d6";

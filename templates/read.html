@@ -297,7 +297,7 @@
             {% if page < total %}
                 <a class="btn primary" href="?page={{ page + 1 }}">next →</a>
             {% else %}
-                <a class="btn primary" href="/book/{{ work_id }}">the end ☾</a>
+                <a class="btn primary" href="/book/{{ work_id }}">the end</a>
             {% endif %}
         </div>
     </div>
@@ -513,7 +513,7 @@
                     report.title = "this note is unkind";
                     report.addEventListener("click", function() {
                         fetch("/api/notes/report/" + note.id, { method: "POST" }).catch(function() {});
-                        report.textContent = "thank you ☾";
+                        report.textContent = "thank you";
                         report.disabled = true;
                     });
                     item.appendChild(report);
@@ -540,7 +540,7 @@
         const send = document.createElement("button");
         send.type = "button";
         send.className = "btn primary";
-        send.textContent = "leave it here ☾";
+        send.textContent = "leave it here";
         row.appendChild(hint);
         row.appendChild(send);
         popover.appendChild(row);
@@ -573,7 +573,7 @@
                 .catch(function(e) {
                     error.textContent = e.message || "the note got lost, try again";
                     send.disabled = false;
-                    send.textContent = "leave it here ☾";
+                    send.textContent = "leave it here";
                 });
         });
 

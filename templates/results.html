@@ -8,13 +8,13 @@
         <h2 class="rise">“{{ query }}”</h2>
     </div>
     {% if books %}
-        <p class="note rise">{{ books | length }} books found under the moon ☾</p>
+        <p class="note rise">{{ books | length }} books found under the moon</p>
     {% endif %}
 </div>
 
 {% if error %}
     <div class="panel rise" style="padding: 34px; text-align: center;">
-        <h3>The shelves didn't answer 🌙</h3>
+        <h3>The shelves didn't answer</h3>
         <p class="note" style="margin: 0 auto;">Open Library is a little slow tonight. Please try again in a moment.</p>
     </div>
 {% elif books %}
@@ -32,8 +32,8 @@
     </div>
 {% else %}
     <div class="panel rise" style="padding: 34px; text-align: center;">
-        <h3>No books found in the dark 🌙</h3>
-        <p class="note" style="margin: 0 auto;">Try another title, or <a href="/blind">take a blind date with a book ✧</a></p>
+        <h3>No books found in the dark</h3>
+        <p class="note" style="margin: 0 auto;">Try another title, or <a href="/blind">take a blind date with a book</a></p>
     </div>
 {% endif %}
 

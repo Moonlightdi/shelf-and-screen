@@ -56,7 +56,7 @@
     /* what you can do here */
     .ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
     .way { padding: 24px; }
-    .way b { display: block; font-size: 28px; margin-bottom: 10px; }
+    .way b { display: block; font-size: 13px; letter-spacing: 2px; color: var(--moonglow); margin-bottom: 12px; }
     .way strong { display: block; color: var(--moon); font-size: 17px; margin-bottom: 4px; }
     .way p { margin: 0; font-size: 15px; }
 
@@ -97,15 +97,15 @@
 <section class="hero">
     <div>
         <span class="label rise only-day">a library under the moonlight</span>
-        <span class="label rise only-midnight">✦ the library after midnight ✦</span>
+        <span class="label rise only-midnight">the library after midnight</span>
         <h1 class="rise" style="animation-delay: 0.1s">Books under <span>the moonlight</span></h1>
         <p class="note rise" style="animation-delay: 0.2s">
             Every book has a mood. Find yours, feel its colors, hear its melody, meet films with the same feeling,
             and read it right here under a sky that changes with the story.
         </p>
         <div class="hero-actions rise" style="animation-delay: 0.3s">
-            <a href="/blind" class="btn primary">take a blind date with a book ✧</a>
-            <a href="#picks" class="btn">tonight's picks ☾</a>
+            <a href="/blind" class="btn primary">take a blind date with a book</a>
+            <a href="#picks" class="btn">tonight's picks</a>
         </div>
     </div>
 
@@ -135,7 +135,7 @@
         <div class="section-head">
             <div>
                 <span class="label">open only for night owls · until 5 am</span>
-                <h2>Books for the sleepless 🕯</h2>
+                <h2>Books for the sleepless</h2>
                 <p class="note">You found the secret shelf. The rest of the world is asleep, so here are stories that are best read in the dark.</p>
             </div>
         </div>
@@ -158,7 +158,7 @@
     <div class="section-head">
         <div>
             <span class="label">chosen for tonight</span>
-            <h2>Tonight's picks ☾</h2>
+            <h2>Tonight's picks</h2>
         </div>
         <p class="note">Press + to put a book on your shelf, or open it to see its vibe.</p>
     </div>
@@ -177,7 +177,7 @@
             {% endfor %}
         </div>
     {% else %}
-        <p class="note">The shelves are still waking up. Refresh the page in a moment ☾</p>
+        <p class="note">The shelves are still waking up. Refresh the page in a moment</p>
     {% endif %}
 </section>
 
@@ -189,10 +189,10 @@
         </div>
     </div>
     <div class="ways">
-        <div class="way panel"><b>🎨</b><strong>its vibe</strong><p>The colors of the cover tell the mood of the book.</p></div>
-        <div class="way panel"><b>♪</b><strong>its melody</strong><p>Those colors become a little music box tune.</p></div>
-        <div class="way panel"><b>🎬</b><strong>its films</strong><p>Movies with the same feeling, for after the last page.</p></div>
-        <div class="way panel"><b>📖</b><strong>its sky</strong><p>Read it here: the sky changes with every scene, and readers leave notes on the margins.</p></div>
+        <div class="way panel"><b>01</b><strong>its vibe</strong><p>The colors of the cover tell the mood of the book.</p></div>
+        <div class="way panel"><b>02</b><strong>its melody</strong><p>Those colors become a little music box tune.</p></div>
+        <div class="way panel"><b>03</b><strong>its films</strong><p>Movies with the same feeling, for after the last page.</p></div>
+        <div class="way panel"><b>04</b><strong>its sky</strong><p>Read it here: the sky changes with every scene, and readers leave notes on the margins.</p></div>
     </div>
 </section>
 

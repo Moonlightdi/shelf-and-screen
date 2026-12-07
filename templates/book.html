@@ -18,7 +18,7 @@
 {% block head %}
 {% set og_line = vibe_lines.get(mood.name, "") if mood else "" %}
 <meta property="og:type" content="book">
-<meta property="og:title" content="{{ title }}{% if mood %} · {{ mood.emoji }} {{ mood.name }}{% endif %}">
+<meta property="og:title" content="{{ title }}{% if mood %} · {{ mood.name }}{% endif %}">
 <meta property="og:description" content="{% if og_line %}{{ og_line | capitalize }}. {% endif %}Hear its melody and find films with the same feeling on Shelf & Screen.">
 {% if cover %}<meta property="og:image" content="{{ cover }}">{% endif %}
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 64px;
+        font-size: 15px; color: var(--silver); letter-spacing: 1px;
         background: var(--glass);
         border: 1px solid var(--line);
     }
@@ -61,6 +61,8 @@
         padding: 24px 28px;
         margin-bottom: 28px;
     }
+    .vibe-swatch { display: flex; width: 54px; height: 54px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+    .vibe-swatch span { flex: 1; }
     .vibe-emoji {
         flex: none;
         width: 74px;
@@ -164,7 +166,7 @@
         {% if cover %}
             <img src="{{ cover }}" alt="Cover of {{ title }}">
         {% else %}
-            <div class="no-cover">📖</div>
+            <div class="no-cover">no cover</div>
         {% endif %}
     </div>
 
@@ -173,18 +175,18 @@
         <h1 class="rise" style="animation-delay: 0.05s">{{ title }}</h1>
 
         <div class="actions rise" style="animation-delay: 0.1s">
-            <a class="btn primary" id="read-btn" href="/read/{{ work_id }}">read it here ☾</a>
-            <button class="btn" id="save-btn">add to my shelf ☾</button>
+            <a class="btn primary" id="read-btn" href="/read/{{ work_id }}">read it here</a>
+            <button class="btn" id="save-btn">add to my shelf</button>
             {% if palette %}
                 <button class="btn" id="listen-btn">♪ hear its melody</button>
             {% endif %}
-            <button class="btn" id="share-btn">✦ share this vibe</button>
+            <button class="btn" id="share-btn">share this vibe</button>
         </div>
         <div id="listen-slot" data-work="{{ work_id }}"></div>
 
         {% if mood %}
             <div class="vibe-card panel rise" style="animation-delay: 0.15s">
-                <div class="vibe-emoji">{{ mood.emoji }}</div>
+                <div class="vibe-swatch">{% for c in palette[:4] %}<span style="background: {{ c }}"></span>{% endfor %}</div>
                 <div>
                     <small>the vibe of this book</small>
                     <strong>{{ mood.name }}</strong>
@@ -212,8 +214,8 @@
         <div class="films">
             {% for film in films %}
                 <a class="film panel rise" href="https://www.imdb.com/title/{{ film.id }}/" target="_blank" rel="noopener" style="animation-delay: {{ 0.05 * loop.index0 }}s">
-                    <span class="film-icon">🎬</span>
-                    <span class="rating">★ {{ film.rating }}</span>
+                    
+                    <span class="rating">{{ film.rating }} / 10</span>
                     <strong>{{ film.title }}</strong>
                     <span>{{ film.year }}</span>
                 </a>
@@ -227,9 +229,9 @@
 <div class="share-modal" id="share-modal" hidden>
     <div class="share-box">
         <img id="share-img" alt="Your book vibe card">
-        <p class="note">Post it to your story ✦ tag a friend who needs this book</p>
+        <p class="note">Post it to your story and tag a friend who needs this book.</p>
         <div class="actions">
-            <button class="btn primary" id="share-go">share ✦</button>
+            <button class="btn primary" id="share-go">share</button>
             <a class="btn" id="share-dl" download>download</a>
             <button class="btn" id="share-copy">copy link</button>
             <button class="btn" id="share-close">close</button>
@@ -245,7 +247,7 @@
 <script>
 (function() {
     const thisBook = {{ {"id": work_id, "title": title, "cover": cover, "palette": palette, "mood": mood.name if mood else ""} | tojson }};
-    const cardInfo = {{ {"emoji": mood.emoji if mood else "📖", "line": vibe_lines.get(mood.name, "") if mood else "", "films": films[:3] | map(attribute="title") | list} | tojson }};
+    const cardInfo = {{ {"line": vibe_lines.get(mood.name, "") if mood else "", "films": films[:3] | map(attribute="title") | list} | tojson }};
 
     // Save this book to "my shelf" (kept in this browser)
     const saveBtn = document.getElementById("save-btn");
@@ -257,7 +259,7 @@
         return loadShelf().some(function(book) { return book.id === thisBook.id; });
     }
     function updateButton() {
-        saveBtn.textContent = isSaved() ? "on my shelf ✓" : "add to my shelf ☾";
+        saveBtn.textContent = isSaved() ? "on my shelf ✓" : "add to my shelf";
         saveBtn.classList.toggle("done", isSaved());
     }
     saveBtn.addEventListener("click", function() {
@@ -299,7 +301,7 @@
         });
     }
 
-    // ✦ Share card: a story-sized picture of the book's vibe
+    // Share card: a story-sized picture of the book's vibe
     const shareBtn = document.getElementById("share-btn");
     const modal = document.getElementById("share-modal");
     let cardFile = null;
@@ -392,7 +394,7 @@
             ctx.drawImage(cover, cx, cy, cw, ch);
         } else {
             ctx.font = "200px sans-serif";
-            ctx.fillText("📖", W / 2, cy + ch / 2 + 70);
+            ctx.fillText("no cover", W / 2, cy + ch / 2);
         }
         ctx.restore();
 
@@ -411,7 +413,7 @@
             y += 90;
             ctx.fillStyle = "#f4f1ff";
             ctx.font = "900 76px Nunito, sans-serif";
-            ctx.fillText(cardInfo.emoji + " " + thisBook.mood, W / 2, y);
+            ctx.fillText(thisBook.mood, W / 2, y);
             y += 66;
             ctx.fillStyle = "#a9b3d6";
             ctx.font = "italic 400 38px Nunito, sans-serif";
@@ -438,7 +440,7 @@
         if (cardInfo.films.length) {
             ctx.fillStyle = "#c8c2ff";
             ctx.font = "800 28px Nunito, sans-serif";
-            ctx.fillText("🎬  WATCH NEXT", W / 2, y);
+            ctx.fillText("WATCH NEXT", W / 2, y);
             y += 56;
             ctx.fillStyle = "#f4f1ff";
             ctx.font = "700 40px Nunito, sans-serif";
@@ -447,7 +449,7 @@
 
         ctx.fillStyle = "#a9b3d6";
         ctx.font = "700 30px Nunito, sans-serif";
-        ctx.fillText("what's YOUR book's vibe?  ✦  " + location.host, W / 2, H - 70);
+        ctx.fillText("what's your book's vibe?  ·  " + location.host, W / 2, H - 70);
 
         return new Promise(function(resolve, reject) {
             try { canvas.toBlob(function(blob) { blob ? resolve(blob) : reject(); }, "image/png"); } catch (e) { reject(e); }
@@ -468,11 +470,11 @@
         dl.download = cardFile.name;
         document.getElementById("share-go").hidden = !(navigator.canShare && navigator.canShare({files: [cardFile]}));
         modal.hidden = false;
-        shareBtn.textContent = "✦ share this vibe";
+        shareBtn.textContent = "share this vibe";
         fetch("/api/event/share", {method: "POST"}).catch(function() {});
     });
     document.getElementById("share-go").addEventListener("click", function() {
-        navigator.share({files: [cardFile], title: thisBook.title, text: "the vibe of " + thisBook.title + " ✦ " + location.href}).catch(function() {});
+        navigator.share({files: [cardFile], title: thisBook.title, text: "the vibe of " + thisBook.title + " · " + location.href}).catch(function() {});
     });
     document.getElementById("share-copy").addEventListener("click", function(e) {
         const btn = e.currentTarget;
@@ -489,7 +491,7 @@
             if (!data.readable) return;
             let saved = null;
             try { saved = parseInt(localStorage.getItem("reading:" + thisBook.id)); } catch (e) {}
-            if (saved > 1) readBtn.textContent = "continue reading · page " + saved + " ☾";
+            if (saved > 1) readBtn.textContent = "continue reading · page " + saved + "";
             readBtn.style.display = "inline-flex";
         })
         .catch(function() {});

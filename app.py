@@ -718,7 +718,7 @@ def add_note(work_id):
     if re.search(r"https?://|www\.", text, re.IGNORECASE):
         return jsonify({"error": "links are not allowed in notes"}), 400
     if BAD_WORDS.search(text) or BAD_WORDS.search(place):
-        return jsonify({"error": "let's keep the margins kind ☾"}), 400
+        return jsonify({"error": "let's keep the margins kind"}), 400
 
     # One note every 10 seconds from one person, so nobody can flood the margins
     visitor = request.cookies.get("reader") or request.headers.get("X-Forwarded-For", request.remote_addr or "")
@@ -756,7 +756,7 @@ def admin():
     """Diana's page: how many readers came, and all the notes (with a delete button)"""
     key = request.args.get("key", "")
     if not is_admin(key):
-        return render_template("message.html", title="Nothing here ☾",
+        return render_template("message.html", title="Nothing here",
                                text="This page is only for the keeper of the library."), 404
 
     db = notes_db()

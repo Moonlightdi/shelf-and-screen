@@ -387,16 +387,16 @@
             <span>Shelf <em>&amp;</em> Screen</span>
         </a>
         <nav class="nav">
-            <a href="/short" class="{{ 'here' if request.path == '/short' }}">short reads ◔</a>
-            <a href="/first-lines" class="{{ 'here' if request.path == '/first-lines' }}">first lines ❝</a>
-            <a href="/blind" class="{{ 'here' if request.path == '/blind' }}">blind date ✧</a>
-            <a href="/shelf" class="{{ 'here' if request.path == '/shelf' }}">my shelf ☾</a>
-            <a href="/daily" class="{{ 'here' if request.path == '/daily' }}">daily ✦</a>
-            <a href="/research" class="{{ 'here' if request.path == '/research' }}">research ◐</a>
+            <a href="/short" class="{{ 'here' if request.path == '/short' }}">short reads</a>
+            <a href="/first-lines" class="{{ 'here' if request.path == '/first-lines' }}">first lines</a>
+            <a href="/blind" class="{{ 'here' if request.path == '/blind' }}">blind date</a>
+            <a href="/shelf" class="{{ 'here' if request.path == '/shelf' }}">my shelf</a>
+            <a href="/daily" class="{{ 'here' if request.path == '/daily' }}">daily</a>
+            <a href="/research" class="{{ 'here' if request.path == '/research' }}">research</a>
         </nav>
         <form action="/search" method="get" class="search">
             <input name="q" placeholder="a book or an author" autocomplete="off" aria-label="search for a book or an author" value="{{ query or '' }}">
-            <button type="submit">search ☾</button>
+            <button type="submit">search</button>
         </form>
     </header>
 
