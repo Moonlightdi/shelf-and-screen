@@ -88,7 +88,7 @@ I could have used a library to get the colors of a cover, but I wanted to actual
 
 For films, I chose a local SQLite database instead of a film API. APIs need keys and have limits, while a local database is fast and lets me filter by rating and number of votes in one query.
 
-I didn't want people to need an account, so the shelf is saved in the browser with localStorage. The only thing stored on the server is the notes, because those are meant to be shared. Visitors are counted with a random id in a cookie, and the site never stores names or emails.
+At first I didn't want accounts at all, so the shelf lived only in the browser. Then I noticed that a shelf disappears as soon as you open the site on another device or clear the browser, and readers would lose their books. I still didn't want to collect names, emails or passwords: some readers may be kids, and data I never store can't leak. So instead of sign-up I made library cards. A card is just a random number like MOON-7KQ2-M9XA, and whoever has it can open the same shelf on any phone or computer. To make guessing someone else's card hopeless, there are almost a trillion possible numbers and only 30 wrong tries an hour. Besides the cards, the server keeps only the margin notes and the anonymous game answers, and visitors are counted with a random id in a cookie.
 
 The reader only works for public-domain books from Project Gutenberg, so everything people read here is legal. For other books, the site suggests finding them at a library.
 
