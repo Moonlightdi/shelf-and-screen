@@ -1,0 +1,48 @@
+"""Every page of the site opens, and the daily game behaves"""
+import pytest
+
+
+@pytest.mark.parametrize("path", ["/", "/research", "/daily", "/colors", "/wrapped", "/offline", "/sw.js"])
+def test_page_opens(client, path):
+    assert client.get(path).status_code == 200
+
+
+def test_missing_page_is_a_404_card(client):
+    response = client.get("/no-such-page")
+    assert response.status_code == 404
+    assert b"isn't in the catalog" in response.data
+
+
+def test_daily_drawer_is_the_same_for_everyone(client):
+    first = client.get("/api/daily").get_json()
+    second = client.get("/api/daily").get_json()
+    assert first == second
+    assert len(first["books"]) == 5
+    assert first["number"] == first["today"]
+
+
+def test_archive_opens_old_drawers_but_not_future_ones(client):
+    today = client.get("/api/daily").get_json()
+    old = client.get("/api/daily?n=1").get_json()
+    future = client.get(f"/api/daily?n={today['today'] + 5}").get_json()
+    assert old["number"] == 1
+    assert future["number"] == today["today"]
+
+
+def test_guess_data_can_be_downloaded(client):
+    response = client.get("/research/guesses.csv")
+    assert response.status_code == 200
+    assert response.data.startswith(b"day,cover_id,genre,guess,correct,computer_correct")
+
+
+def test_only_the_first_guess_on_a_cover_counts(client):
+    import app as site
+    db = site.notes_db()
+    for correct in (0, 1):
+        db.execute("INSERT INTO guesses (day, visitor, cover_id, genre, guess, correct, computer_correct) "
+                   "VALUES ('2026-12-01', 'reader', '1', 'horror', 'horror', ?, 0)", (correct,))
+    db.commit()
+    db.close()
+    result = site.people_vs_machine()
+    assert result["total"] == 1
+    assert result["people_pct"] == 0

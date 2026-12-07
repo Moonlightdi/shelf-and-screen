@@ -1,5 +1,7 @@
 # Shelf & Screen
 
+![tests](https://github.com/Moonlightdi/shelf-and-screen/actions/workflows/tests.yml/badge.svg)
+
 #### Video Demo: https://youtu.be/Gh4zDBMH5gw
 
 #### Live site: *coming soon*
@@ -31,6 +33,10 @@ There's also a "blind date with a book": you get three hints and the book's melo
 I turned the color code into a small research project. `research.py` collected 1,200 covers from Open Library, 150 for each of eight genres, found their colors with the same k-means, and tested whether a simple nearest-centroid "judge" can guess the genre from colors alone (5-fold cross-validation). It guessed right 18% of the time, against 12% for random guessing. Horror was the easiest genre to recognize (65%), while science fiction and romance were almost impossible (1%). The results page at `/research` shows the charts and what I learned.
 
 The same data powers **today's drawer** (`/daily`): five covers a day, the same for everyone, shown only as their colors. You guess the genre with up to three clues and see how you did against the computer and other players.
+
+## Tests
+
+`pytest` runs 23 automatic checks: the research dataset (1,200 covers, no duplicates), that the color-only judge beats random guessing, the confidence-interval math, that the reader keeps whole books and drops the license, and that every page of the site opens. GitHub runs them on every commit; the badge at the top shows the result.
 
 ## Recent updates
 
