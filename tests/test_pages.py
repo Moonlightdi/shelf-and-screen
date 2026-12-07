@@ -64,3 +64,22 @@ def test_every_page_has_a_description(client):
     for path in ("/", "/research", "/colors"):
         assert b'<meta name="description"' in client.get(path).data
 
+
+
+def test_tonights_picks_change_every_night_but_not_during_it():
+    from datetime import date
+    import app as site
+    monday, tuesday = date(2026, 12, 7), date(2026, 12, 8)
+    assert site.tonights_picks(monday) == site.tonights_picks(monday)
+    assert site.tonights_picks(monday) != site.tonights_picks(tuesday)
+    assert len(set(site.tonights_picks(monday))) == site.PICKS_PER_NIGHT
+
+
+def test_no_book_repeats_until_every_book_had_its_night():
+    from datetime import timedelta
+    import app as site
+    nights = len(site.PICKS_POOL) // site.PICKS_PER_NIGHT
+    seen = []
+    for k in range(nights):
+        seen += site.tonights_picks(site.DAILY_START + timedelta(days=k))
+    assert len(seen) == len(set(seen))

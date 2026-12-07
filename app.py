@@ -40,16 +40,110 @@ BAD_WORDS = re.compile(
 )
 
 # Books for the "tonight's picks" shelf on the home page: (title, author)
-FEATURED_BOOKS = [
-    ("Little Women", "Louisa May Alcott"),
-    ("Pride and Prejudice", "Jane Austen"),
-    ("Jane Eyre", "Charlotte Brontë"),
-    ("The Little Prince", "Antoine de Saint-Exupéry"),
-    ("Dracula", "Bram Stoker"),
-    ("The Great Gatsby", "F. Scott Fitzgerald"),
-    ("Anna Karenina", "Leo Tolstoy"),
-    ("Alice's Adventures in Wonderland", "Lewis Carroll"),
+# Tonight's picks: eight books from this list, a different set every night,
+# the same for everyone (like the daily drawer). All of them are classics.
+PICKS_POOL = [
+    # love and society
+    ("Little Women", "Louisa May Alcott"), ("Pride and Prejudice", "Jane Austen"), ("Emma", "Jane Austen"),
+    ("Persuasion", "Jane Austen"), ("Sense and Sensibility", "Jane Austen"), ("Northanger Abbey", "Jane Austen"),
+    ("Mansfield Park", "Jane Austen"), ("Jane Eyre", "Charlotte Brontë"), ("Villette", "Charlotte Brontë"),
+    ("Wuthering Heights", "Emily Brontë"), ("Agnes Grey", "Anne Brontë"), ("The Tenant of Wildfell Hall", "Anne Brontë"),
+    ("North and South", "Elizabeth Gaskell"), ("Cranford", "Elizabeth Gaskell"), ("Middlemarch", "George Eliot"),
+    ("Silas Marner", "George Eliot"), ("The Mill on the Floss", "George Eliot"), ("Anna Karenina", "Leo Tolstoy"),
+    ("Madame Bovary", "Gustave Flaubert"), ("The Age of Innocence", "Edith Wharton"), ("The House of Mirth", "Edith Wharton"),
+    ("Ethan Frome", "Edith Wharton"), ("A Room with a View", "E. M. Forster"), ("Howards End", "E. M. Forster"),
+    ("The Portrait of a Lady", "Henry James"), ("Washington Square", "Henry James"), ("Daisy Miller", "Henry James"),
+    ("Tess of the d'Urbervilles", "Thomas Hardy"), ("Far from the Madding Crowd", "Thomas Hardy"),
+    ("Jude the Obscure", "Thomas Hardy"), ("The Mayor of Casterbridge", "Thomas Hardy"), ("Vanity Fair", "William Makepeace Thackeray"),
+    ("The Awakening", "Kate Chopin"), ("O Pioneers!", "Willa Cather"), ("My Ántonia", "Willa Cather"),
+    ("The Great Gatsby", "F. Scott Fitzgerald"), ("This Side of Paradise", "F. Scott Fitzgerald"),
+    ("Romeo and Juliet", "William Shakespeare"), ("A Midsummer Night's Dream", "William Shakespeare"),
+    ("Much Ado About Nothing", "William Shakespeare"), ("The Importance of Being Earnest", "Oscar Wilde"),
+    ("Cyrano de Bergerac", "Edmond Rostand"), ("The Sorrows of Young Werther", "Johann Wolfgang von Goethe"),
+    ("Eugene Onegin", "Alexander Pushkin"), ("The Lady with the Dog", "Anton Chekhov"),
+    # childhood and wonder
+    ("The Little Prince", "Antoine de Saint-Exupéry"), ("Alice's Adventures in Wonderland", "Lewis Carroll"),
+    ("Through the Looking-Glass", "Lewis Carroll"), ("Peter Pan", "J. M. Barrie"), ("The Secret Garden", "Frances Hodgson Burnett"),
+    ("A Little Princess", "Frances Hodgson Burnett"), ("Little Lord Fauntleroy", "Frances Hodgson Burnett"),
+    ("Anne of Green Gables", "L. M. Montgomery"), ("Anne of Avonlea", "L. M. Montgomery"), ("Emily of New Moon", "L. M. Montgomery"),
+    ("The Wonderful Wizard of Oz", "L. Frank Baum"), ("The Wind in the Willows", "Kenneth Grahame"), ("Black Beauty", "Anna Sewell"),
+    ("Heidi", "Johanna Spyri"), ("Pollyanna", "Eleanor H. Porter"), ("Rebecca of Sunnybrook Farm", "Kate Douglas Wiggin"),
+    ("The Jungle Book", "Rudyard Kipling"), ("Just So Stories", "Rudyard Kipling"), ("Kim", "Rudyard Kipling"),
+    ("The Velveteen Rabbit", "Margery Williams"), ("The Railway Children", "E. Nesbit"), ("Five Children and It", "E. Nesbit"),
+    ("Pinocchio", "Carlo Collodi"), ("The Happy Prince and Other Tales", "Oscar Wilde"), ("Grimms' Fairy Tales", "Jacob Grimm"),
+    ("Fairy Tales", "Hans Christian Andersen"), ("The Princess and the Goblin", "George MacDonald"), ("Little Men", "Louisa May Alcott"),
+    ("Eight Cousins", "Louisa May Alcott"), ("Daddy-Long-Legs", "Jean Webster"), ("The Story of Doctor Dolittle", "Hugh Lofting"),
+    ("Winnie-the-Pooh", "A. A. Milne"), ("Bambi", "Felix Salten"),
+    # adventure and the sea
+    ("Treasure Island", "Robert Louis Stevenson"), ("Kidnapped", "Robert Louis Stevenson"), ("Robinson Crusoe", "Daniel Defoe"),
+    ("Gulliver's Travels", "Jonathan Swift"), ("Moby Dick", "Herman Melville"), ("The Count of Monte Cristo", "Alexandre Dumas"),
+    ("The Three Musketeers", "Alexandre Dumas"), ("The Man in the Iron Mask", "Alexandre Dumas"), ("Ivanhoe", "Walter Scott"),
+    ("The Last of the Mohicans", "James Fenimore Cooper"), ("The Call of the Wild", "Jack London"), ("White Fang", "Jack London"),
+    ("The Sea-Wolf", "Jack London"), ("Around the World in Eighty Days", "Jules Verne"),
+    ("Twenty Thousand Leagues Under the Sea", "Jules Verne"), ("Journey to the Center of the Earth", "Jules Verne"),
+    ("The Mysterious Island", "Jules Verne"), ("From the Earth to the Moon", "Jules Verne"), ("King Solomon's Mines", "H. Rider Haggard"),
+    ("She", "H. Rider Haggard"), ("The Prisoner of Zenda", "Anthony Hope"), ("The Scarlet Pimpernel", "Baroness Orczy"),
+    ("Captain Blood", "Rafael Sabatini"), ("Scaramouche", "Rafael Sabatini"), ("The Swiss Family Robinson", "Johann David Wyss"),
+    ("The Adventures of Tom Sawyer", "Mark Twain"), ("Adventures of Huckleberry Finn", "Mark Twain"),
+    ("The Prince and the Pauper", "Mark Twain"), ("A Connecticut Yankee in King Arthur's Court", "Mark Twain"),
+    ("Captains Courageous", "Rudyard Kipling"), ("The Lost World", "Arthur Conan Doyle"), ("Tarzan of the Apes", "Edgar Rice Burroughs"),
+    ("A Princess of Mars", "Edgar Rice Burroughs"), ("The Thirty-Nine Steps", "John Buchan"), ("Beau Geste", "P. C. Wren"),
+    # mystery and the dark
+    ("The Adventures of Sherlock Holmes", "Arthur Conan Doyle"), ("A Study in Scarlet", "Arthur Conan Doyle"),
+    ("The Sign of the Four", "Arthur Conan Doyle"), ("The Memoirs of Sherlock Holmes", "Arthur Conan Doyle"),
+    ("The Moonstone", "Wilkie Collins"), ("The Woman in White", "Wilkie Collins"), ("The Mysterious Affair at Styles", "Agatha Christie"),
+    ("The Secret Adversary", "Agatha Christie"), ("The Innocence of Father Brown", "G. K. Chesterton"),
+    ("The Man Who Was Thursday", "G. K. Chesterton"), ("Dracula", "Bram Stoker"), ("The Phantom of the Opera", "Gaston Leroux"),
+    ("The Mystery of the Yellow Room", "Gaston Leroux"), ("The Legend of Sleepy Hollow", "Washington Irving"),
+    ("The Fall of the House of Usher", "Edgar Allan Poe"), ("The Murders in the Rue Morgue", "Edgar Allan Poe"),
+    ("The Invisible Man", "H. G. Wells"), ("The Island of Doctor Moreau", "H. G. Wells"), ("The Castle of Otranto", "Horace Walpole"),
+    ("The Mysteries of Udolpho", "Ann Radcliffe"), ("Uncle Silas", "Joseph Sheridan Le Fanu"), ("The Beetle", "Richard Marsh"),
+    ("The King in Yellow", "Robert W. Chambers"), ("The Monkey's Paw", "W. W. Jacobs"),
+    ("The Riddle of the Sands", "Erskine Childers"), ("Trent's Last Case", "E. C. Bentley"),
+    # ideas and the future
+    ("The Time Machine", "H. G. Wells"), ("The War of the Worlds", "H. G. Wells"), ("The First Men in the Moon", "H. G. Wells"),
+    ("Frankenstein", "Mary Shelley"), ("The Last Man", "Mary Shelley"), ("Herland", "Charlotte Perkins Gilman"),
+    ("The Yellow Wallpaper", "Charlotte Perkins Gilman"), ("Flatland", "Edwin A. Abbott"), ("Looking Backward", "Edward Bellamy"),
+    ("R.U.R.", "Karel Čapek"), ("We", "Yevgeny Zamyatin"), ("Erewhon", "Samuel Butler"), ("Utopia", "Thomas More"),
+    ("Candide", "Voltaire"), ("Siddhartha", "Hermann Hesse"), ("Demian", "Hermann Hesse"), ("The Metamorphosis", "Franz Kafka"),
+    ("The Trial", "Franz Kafka"), ("Notes from Underground", "Fyodor Dostoevsky"), ("The Prophet", "Kahlil Gibran"),
+    ("Walden", "Henry David Thoreau"), ("Meditations", "Marcus Aurelius"), ("The Art of War", "Sun Tzu"),
+    # big novels for long nights
+    ("War and Peace", "Leo Tolstoy"), ("Crime and Punishment", "Fyodor Dostoevsky"), ("The Brothers Karamazov", "Fyodor Dostoevsky"),
+    ("The Idiot", "Fyodor Dostoevsky"), ("Dead Souls", "Nikolai Gogol"), ("Fathers and Sons", "Ivan Turgenev"),
+    ("A Hero of Our Time", "Mikhail Lermontov"), ("Les Misérables", "Victor Hugo"), ("The Hunchback of Notre-Dame", "Victor Hugo"),
+    ("Don Quixote", "Miguel de Cervantes"), ("The Red and the Black", "Stendhal"), ("Father Goriot", "Honoré de Balzac"),
+    ("Germinal", "Émile Zola"), ("Great Expectations", "Charles Dickens"), ("A Tale of Two Cities", "Charles Dickens"),
+    ("Oliver Twist", "Charles Dickens"), ("David Copperfield", "Charles Dickens"), ("Bleak House", "Charles Dickens"),
+    ("A Christmas Carol", "Charles Dickens"), ("Hard Times", "Charles Dickens"), ("The Scarlet Letter", "Nathaniel Hawthorne"),
+    ("The House of the Seven Gables", "Nathaniel Hawthorne"), ("Uncle Tom's Cabin", "Harriet Beecher Stowe"),
+    ("The Red Badge of Courage", "Stephen Crane"), ("Heart of Darkness", "Joseph Conrad"), ("Lord Jim", "Joseph Conrad"),
+    ("Sons and Lovers", "D. H. Lawrence"), ("Main Street", "Sinclair Lewis"), ("Babbitt", "Sinclair Lewis"),
+    ("The Jungle", "Upton Sinclair"), ("Of Human Bondage", "W. Somerset Maugham"), ("The Moon and Sixpence", "W. Somerset Maugham"),
+    ("Mrs Dalloway", "Virginia Woolf"), ("Jacob's Room", "Virginia Woolf"), ("Ulysses", "James Joyce"),
+    ("Dubliners", "James Joyce"), ("A Portrait of the Artist as a Young Man", "James Joyce"), ("The Odyssey", "Homer"),
+    ("The Iliad", "Homer"), ("The Divine Comedy", "Dante Alighieri"), ("Paradise Lost", "John Milton"),
+    ("The Canterbury Tales", "Geoffrey Chaucer"), ("Beowulf", "Anonymous"), ("One Thousand and One Nights", "Anonymous"),
+    ("Leaves of Grass", "Walt Whitman"), ("Poems", "Emily Dickinson"), ("The Raven and Other Poems", "Edgar Allan Poe"),
 ]
+PICKS_PER_NIGHT = 8
+
+
+def tonights_picks(day=None):
+    """The eight books of one night: changes at midnight (UTC), same for every reader.
+
+    The whole list is shuffled once and then read eight books at a time, night after
+    night, so no book comes back until every other one has had its night. After a full
+    round the list is shuffled again in a new order.
+    """
+    day = day or datetime.now(timezone.utc).date()
+    nights_per_round = len(PICKS_POOL) // PICKS_PER_NIGHT
+    night = (day - DAILY_START).days
+    round_number, place = divmod(night, nights_per_round)
+    order = PICKS_POOL[:]
+    random.Random("picks-round-" + str(round_number)).shuffle(order)
+    return order[place * PICKS_PER_NIGHT:(place + 1) * PICKS_PER_NIGHT]
+
 
 # The secret shelf: it only appears after midnight
 NIGHT_BOOKS = [
@@ -300,7 +394,7 @@ def is_admin(key):
 
 def warm_up():
     """When the site starts, quietly prepare the home page books and their colors"""
-    shelf = get_shelf(FEATURED_BOOKS + NIGHT_BOOKS)
+    shelf = get_shelf(tonights_picks() + NIGHT_BOOKS)
     for book in shelf:
         try:
             get_book(book["id"])
@@ -347,7 +441,7 @@ def index():
     count("visit")
     return render_template(
         "index.html",
-        books=get_shelf(FEATURED_BOOKS),
+        books=get_shelf(tonights_picks()),
         night_books=get_shelf(NIGHT_BOOKS)
     )
 
