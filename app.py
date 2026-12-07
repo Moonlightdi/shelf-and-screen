@@ -606,9 +606,16 @@ def daily_books():
     if not rows:
         return jsonify({"error": "no covers yet"}), 404
     today = datetime.now(timezone.utc).date()
-    picks = random.Random(today.isoformat()).sample(rows, min(5, len(rows)))
+    today_number = (today - DAILY_START).days + 1
+    # ?n=3 opens an old drawer from the archive; future drawers stay closed
+    number = request.args.get("n", type=int)
+    if not number or not 1 <= number <= today_number:
+        number = today_number
+    day = DAILY_START + timedelta(days=number - 1)
+    picks = random.Random(day.isoformat()).sample(rows, min(5, len(rows)))
     return jsonify({
-        "number": (today - DAILY_START).days + 1,
+        "number": number,
+        "today": today_number,
         "books": [{"id": row["cover_id"], "palette": row["palette"].split()} for row in picks],
     })
 
