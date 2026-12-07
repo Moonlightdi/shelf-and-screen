@@ -34,6 +34,7 @@ The same data powers **today's drawer** (`/daily`): five covers a day, the same 
 
 ## Recent updates
 
+- **Find a book by its color** (`/colors`): pick a color, or tap any spot on a photo, and the site finds the covers closest to it among the 1,200 research covers. Colors are compared in CIE Lab space, which matches how people see color better than plain RGB, and the page shows which genres live in that color. Photos never leave the device.
 - **People against the machine:** the cover game is also an experiment. The first guess of every reader is saved anonymously, and `/research` compares people with the color-only machine by genre, with 95% confidence intervals (Wilson score) and a confusion table of what people mix up. The raw answers can be downloaded as a CSV at `/research/guesses.csv`.
 - The reader opens whole books, with a chapter menu, a "go to page" box and an estimate of how long is left.
 - Books are matched by title and author, so a modern book is never swapped for an old one with the same name.

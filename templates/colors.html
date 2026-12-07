@@ -1,0 +1,243 @@
+{% extends "layout.html" %}
+
+{% block title %}Find a book by its color · Shelf & Screen{% endblock %}
+
+{% block head %}
+<meta property="og:title" content="What color is your next book?">
+<meta property="og:description" content="Pick a color, or a color from any photo, and find books whose covers match it.">
+<style>
+    .c-hero { max-width: 720px; margin: 40px 0 26px; }
+    .c-hero h1 { margin: 6px 0 10px; }
+    .c-hero p { color: var(--silver); margin: 0; }
+
+    .picker { display: grid; grid-template-columns: 220px 1fr; gap: 26px; padding: 24px; align-items: start; }
+    .current { border-radius: 16px; aspect-ratio: 1; display: flex; align-items: flex-end; padding: 14px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); transition: background 0.3s var(--ease); }
+    .current span { font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 4px 9px; border-radius: 6px;
+        background: rgba(0, 0, 0, 0.35); color: #fff; }
+    .tools h3 { margin: 0 0 10px; font-size: 15px; color: var(--silver); font-weight: 600; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .swatches button { width: 40px; height: 40px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; padding: 0;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); transition: transform 0.15s; }
+    .swatches button:hover { transform: translateY(-2px); }
+    .swatches button.on { border-color: var(--moon); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .row input[type=color] { width: 52px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: none; padding: 3px; cursor: pointer; }
+
+    .photo { display: none; margin-top: 20px; }
+    .photo.show { display: block; }
+    .photo canvas { max-width: 100%; border-radius: 12px; cursor: crosshair; display: block; }
+    .photo small { display: block; color: var(--silver); margin-top: 8px; }
+
+    .summary-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: baseline; margin: 34px 0 14px; }
+    .summary-line h2 { margin: 0; }
+    .mix { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin: 0 0 8px; }
+    .mix-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--silver); font-size: 13px; margin-bottom: 24px; }
+    .mix-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+
+    .c-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 18px; }
+    .c-book { text-decoration: none; color: var(--moon); display: block; }
+    .c-book .img { aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; position: relative;
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4); transition: transform 0.25s var(--ease); }
+    .c-book:hover .img { transform: translateY(-4px); }
+    .c-book img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; }
+    .c-book .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; }
+    .c-book .fallback span { flex: 1; }
+    .c-book .strip { display: flex; height: 6px; margin-top: 8px; border-radius: 3px; overflow: hidden; }
+    .c-book .strip span { flex: 1; }
+    .c-book strong { display: block; font-size: 14px; margin-top: 8px; line-height: 1.3; }
+    .c-book small { color: var(--silver); font-size: 12px; }
+
+    @media (max-width: 700px) {
+        .picker { grid-template-columns: 1fr; }
+        .current { aspect-ratio: auto; height: 110px; }
+        .c-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<section class="c-hero rise">
+    <span class="label">find a book by its color</span>
+    <h1>What color is your next book?</h1>
+    <p>Pick a color, or take one from any photo: your sweater, your room, tonight's sky. I'll find the books whose covers match it, out of {{ books | length }} covers.</p>
+</section>
+
+<section class="panel picker rise">
+    <div class="current" id="current"><span id="hex"></span></div>
+    <div class="tools">
+        <h3>pick a color</h3>
+        <div class="swatches" id="swatches"></div>
+        <div class="row">
+            <input type="color" id="custom" aria-label="any color">
+            <button class="btn primary" id="photo-btn">take a color from a photo</button>
+            <button class="btn" id="random-btn">surprise me</button>
+            <button class="btn" id="share-btn">copy link</button>
+            <input type="file" id="photo-input" accept="image/*" hidden>
+        </div>
+        <div class="photo" id="photo">
+            <canvas id="photo-canvas"></canvas>
+            <small>Tap anywhere on the photo to pick that color. The photo stays on your device.</small>
+        </div>
+    </div>
+</section>
+
+<div class="summary-line">
+    <h2 id="result-title">Books in this color</h2>
+    <span class="note" id="result-note"></span>
+</div>
+<div class="mix" id="mix"></div>
+<div class="mix-legend" id="mix-legend"></div>
+<div class="c-grid" id="grid"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const BOOKS = {{ books | tojson }};
+    const SWATCHES = [
+        ["#0b1033", "midnight"], ["#1f3a5f", "deep sea"], ["#4a7fb5", "sky"], ["#2e5e3e", "forest"],
+        ["#8fae7b", "sage"], ["#d9b44a", "mustard"], ["#e07a3f", "sunset"], ["#8a1f1f", "blood red"],
+        ["#c74b6b", "rose"], ["#e8b7c8", "blush"], ["#7b5ea7", "lavender"], ["#f3ead8", "old paper"],
+        ["#111111", "ink"], ["#9a9a9a", "fog"]
+    ];
+    const GENRE_COLORS = {"Horror": "#8a1f1f", "Romance": "#e8a0b8", "Fantasy": "#7b5ea7", "Science fiction": "#4a7fb5",
+        "Mystery": "#2f3b52", "Humor": "#e0b84a", "Poetry": "#8fae7b", "Historical fiction": "#a5764a"};
+    const $ = function(id) { return document.getElementById(id); };
+
+    // ---------- color math: compare colors the way eyes do (CIE Lab) ----------
+    function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+    function lab(hex) {
+        const c = rgb(hex).map(function(v) { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+        let x = (c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047;
+        let y = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+        let z = (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883;
+        const f = function(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; };
+        x = f(x); y = f(y); z = f(z);
+        return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+    }
+    function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+    BOOKS.forEach(function(b) { b.lab = b.p.map(lab); });
+
+    function match(hex) {
+        const target = lab(hex);
+        // the main color of a cover counts most; a small accent counts less
+        return BOOKS.map(function(b) {
+            let best = Infinity;
+            b.lab.forEach(function(c, i) { best = Math.min(best, dist(target, c) * (1 + 0.12 * i)); });
+            return {book: b, score: best};
+        }).sort(function(a, b) { return a.score - b.score; }).slice(0, 24);
+    }
+
+    function textColor(hex) { const c = rgb(hex); return (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) > 150 ? "#111" : "#fff"; }
+
+    // ---------- show ----------
+    let current = null;
+    function choose(hex, name) {
+        hex = hex.toLowerCase();
+        current = hex;
+        $("current").style.background = hex;
+        $("hex").textContent = (name ? name + " · " : "") + hex;
+        $("custom").value = hex;
+        document.querySelectorAll(".swatches button").forEach(function(b) { b.classList.toggle("on", b.dataset.hex === hex); });
+        try { history.replaceState(null, "", "?c=" + hex.slice(1)); } catch (e) {}
+
+        const found = match(hex);
+        $("result-title").textContent = name ? "Books the color of " + name : "Books in this color";
+        $("result-note").textContent = "the " + found.length + " closest of " + BOOKS.length + " covers";
+
+        // which genres live in this color
+        const genres = {};
+        found.forEach(function(f) { genres[f.book.g] = (genres[f.book.g] || 0) + 1; });
+        const order = Object.keys(genres).sort(function(a, b) { return genres[b] - genres[a]; });
+        $("mix").innerHTML = ""; $("mix-legend").innerHTML = "";
+        order.forEach(function(g) {
+            const pct = Math.round(genres[g] / found.length * 100);
+            const bar = document.createElement("span");
+            bar.style.cssText = "flex:" + genres[g] + ";background:" + (GENRE_COLORS[g] || "#888");
+            $("mix").appendChild(bar);
+            const item = document.createElement("span");
+            item.innerHTML = '<i style="background:' + (GENRE_COLORS[g] || "#888") + '"></i>';
+            item.appendChild(document.createTextNode(g + " " + pct + "%"));
+            $("mix-legend").appendChild(item);
+        });
+
+        $("grid").innerHTML = "";
+        found.forEach(function(f) {
+            const b = f.book;
+            const a = document.createElement("a");
+            a.className = "c-book";
+            a.href = "/search?q=" + encodeURIComponent(b.t);
+            const box = document.createElement("div"); box.className = "img";
+            const fallback = document.createElement("div"); fallback.className = "fallback";
+            b.p.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; fallback.appendChild(s); });
+            const img = document.createElement("img");
+            img.loading = "lazy"; img.alt = b.t;
+            img.src = "https://covers.openlibrary.org/b/id/" + b.id + "-M.jpg";
+            img.onerror = function() { img.remove(); };
+            box.appendChild(fallback); box.appendChild(img);
+            const strip = document.createElement("div"); strip.className = "strip";
+            b.p.forEach(function(c) { const s = document.createElement("span"); s.style.background = c; strip.appendChild(s); });
+            const title = document.createElement("strong"); title.textContent = b.t;
+            const genre = document.createElement("small"); genre.textContent = b.g;
+            a.appendChild(box); a.appendChild(strip); a.appendChild(title); a.appendChild(genre);
+            $("grid").appendChild(a);
+        });
+    }
+
+    SWATCHES.forEach(function(s) {
+        const b = document.createElement("button");
+        b.style.background = s[0]; b.dataset.hex = s[0]; b.title = s[1]; b.setAttribute("aria-label", s[1]);
+        b.addEventListener("click", function() { choose(s[0], s[1]); });
+        $("swatches").appendChild(b);
+    });
+    $("custom").addEventListener("input", function(e) { choose(e.target.value); });
+    $("random-btn").addEventListener("click", function() {
+        const book = BOOKS[Math.floor(Math.random() * BOOKS.length)];
+        choose(book.p[0]);
+    });
+    $("share-btn").addEventListener("click", function(e) {
+        const btn = e.currentTarget;
+        navigator.clipboard.writeText(location.href).then(function() {
+            btn.textContent = "copied"; setTimeout(function() { btn.textContent = "copy link"; }, 1500);
+        }).catch(function() {});
+    });
+
+    // ---------- a color from a photo (never leaves the device) ----------
+    const canvas = $("photo-canvas"), ctx = canvas.getContext("2d", {willReadFrequently: true});
+    $("photo-btn").addEventListener("click", function() { $("photo-input").click(); });
+    $("photo-input").addEventListener("change", function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = function() {
+            const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+            canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            $("photo").classList.add("show");
+            // start with the color in the middle of the photo
+            pick(canvas.width / 2, canvas.height / 2);
+            URL.revokeObjectURL(img.src);
+        };
+        img.src = URL.createObjectURL(file);
+    });
+    function pick(x, y) {
+        // average a small square, so one noisy pixel doesn't decide
+        const r = 4, d = ctx.getImageData(Math.max(0, x - r), Math.max(0, y - r), r * 2, r * 2).data;
+        let s = [0, 0, 0], n = 0;
+        for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; n++; }
+        const hex = "#" + s.map(function(v) { return Math.round(v / n).toString(16).padStart(2, "0"); }).join("");
+        choose(hex, "your photo");
+    }
+    canvas.addEventListener("click", function(e) {
+        const box = canvas.getBoundingClientRect();
+        pick(Math.round((e.clientX - box.left) / box.width * canvas.width), Math.round((e.clientY - box.top) / box.height * canvas.height));
+    });
+
+    // ---------- start: a color from the link, or tonight's midnight blue ----------
+    const fromLink = new URLSearchParams(location.search).get("c");
+    if (fromLink && /^[0-9a-f]{6}$/i.test(fromLink)) choose("#" + fromLink);
+    else choose(SWATCHES[0][0], SWATCHES[0][1]);
+})();
+</script>
+{% endblock %}

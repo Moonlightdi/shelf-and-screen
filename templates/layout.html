@@ -334,7 +334,12 @@
         }
         footer .moon-line { display: block; margin-bottom: 8px; color: var(--moonglow); font-weight: 700; }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1360px) {
+            .nav { gap: 2px; }
+            .nav a { padding: 9px 11px; }
+            .search input { width: 170px; }
+        }
+        @media (max-width: 1120px) {
             .top { flex-wrap: wrap; gap: 12px; }
             .search { order: 3; width: 100%; }
             .search input, .search input:focus { width: 100%; flex: 1; }
@@ -388,6 +393,7 @@
             <span>Shelf <em>&amp;</em> Screen</span>
         </a>
         <nav class="nav">
+            <a href="/colors" class="{{ 'here' if request.path == '/colors' }}">by color</a>
             <a href="/short" class="{{ 'here' if request.path == '/short' }}">short reads</a>
             <a href="/first-lines" class="{{ 'here' if request.path == '/first-lines' }}">first lines</a>
             <a href="/blind" class="{{ 'here' if request.path == '/blind' }}">blind date</a>
@@ -396,7 +402,7 @@
             <a href="/research" class="{{ 'here' if request.path == '/research' }}">research</a>
         </nav>
         <form action="/search" method="get" class="search">
-            <input name="q" placeholder="a book or an author" autocomplete="off" aria-label="search for a book or an author" value="{{ query or '' }}">
+            <input name="q" placeholder="title or author" autocomplete="off" aria-label="search for a book or an author" value="{{ query or '' }}">
             <button type="submit">search</button>
         </form>
     </header>

@@ -676,6 +676,15 @@ def people_vs_machine():
     return result
 
 
+@app.route("/colors")
+def colors():
+    """Find a book by its color: the 1,200 research covers, matched in the browser"""
+    count("colors")
+    books = [{"id": r["cover_id"], "t": r["title"], "g": GENRES.get(r["genre"], ""), "p": r["palette"].split()}
+             for r in game_data()["rows"]]
+    return render_template("colors.html", books=books)
+
+
 @app.route("/research/guesses.csv")
 def guesses_csv():
     """The raw data of part 2, open for anyone to check. No reader ids, only answers."""
