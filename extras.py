@@ -108,7 +108,13 @@ def short_read(book_id):
 @extras.route("/short")
 def short():
     count("short")
-    return render_template("short.html", stories=short_reads())
+    try:
+        stories = short_reads()
+    except (requests.RequestException, OSError):
+        # the Project Gutenberg catalog could not be downloaded right now
+        return render_template("message.html", title="The short reads shelf is closed for a moment",
+                               text="Project Gutenberg didn't answer. Try again in a minute."), 503
+    return render_template("short.html", stories=stories)
 
 
 @extras.route("/api/minutes/<int:book_id>")

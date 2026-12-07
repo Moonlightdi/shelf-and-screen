@@ -36,10 +36,11 @@ The same data powers **today's drawer** (`/daily`): five covers a day, the same 
 
 ## Tests
 
-`pytest` runs 23 automatic checks: the research dataset (1,200 covers, no duplicates), that the color-only judge beats random guessing, the confidence-interval math, that the reader keeps whole books and drops the license, and that every page of the site opens. GitHub runs them on every commit; the badge at the top shows the result.
+`pytest` runs 25 automatic checks: the research dataset (1,200 covers, no duplicates), that the color-only judge beats random guessing, the confidence-interval math, that the reader keeps whole books and drops the license, and that every page of the site opens. GitHub runs them on every commit; the badge at the top shows the result.
 
 ## Recent updates
 
+- **Quality pass with Google Lighthouse:** 100/100 for accessibility and SEO on the main pages, 97–100 for performance. Pages are sent gzip-compressed, every page has a description for search engines, the First lines game no longer jumps while it loads, and the site shows a friendly page instead of crashing when Project Gutenberg is down.
 - **The drawer archive:** every past drawer of the daily game can be opened again (`/daily?n=3`), with your score on each one. Only today's drawer counts for the streak.
 - **Find a book by its color** (`/colors`): pick a color, or tap any spot on a photo, and the site finds the covers closest to it among the 1,200 research covers. Colors are compared in CIE Lab space, which matches how people see color better than plain RGB, and the page shows which genres live in that color. Photos never leave the device.
 - **People against the machine:** the cover game is also an experiment. The first guess of every reader is saved anonymously, and `/research` compares people with the color-only machine by genre, with 95% confidence intervals (Wilson score) and a confusion table of what people mix up. The raw answers can be downloaded as a CSV at `/research/guesses.csv`.

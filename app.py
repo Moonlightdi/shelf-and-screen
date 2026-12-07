@@ -21,6 +21,12 @@ from palette import get_palette
 from research import GENRES, features as cover_features
 
 app = Flask(__name__)
+try:
+    # pages are sent gzip-compressed, which makes them several times smaller
+    from flask_compress import Compress
+    Compress(app)
+except ImportError:
+    pass
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 NOTES_DB = os.path.join(BASE_DIR, "notes.db")
@@ -329,6 +335,12 @@ def wrapped():
     """Shelf Wrapped: everything is counted in the reader's own browser, nothing is sent here"""
     count("wrapped")
     return render_template("wrapped.html", year=datetime.now(timezone.utc).year)
+
+
+@app.errorhandler(500)
+def server_error(error):
+    return render_template("message.html", title="The library tripped over a shelf",
+                           text="Something broke on our side. Try again in a minute, or go back to the front desk."), 500
 
 
 @app.errorhandler(404)

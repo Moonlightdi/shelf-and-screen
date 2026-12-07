@@ -46,3 +46,20 @@ def test_only_the_first_guess_on_a_cover_counts(client):
     result = site.people_vs_machine()
     assert result["total"] == 1
     assert result["people_pct"] == 0
+
+
+def test_short_reads_survive_when_gutenberg_is_down(client, monkeypatch):
+    import extras
+    import requests
+
+    def down():
+        raise requests.ConnectionError("no internet")
+    monkeypatch.setattr(extras, "short_reads", down)
+    response = client.get("/short")
+    assert response.status_code == 503
+    assert b"closed for a moment" in response.data
+
+
+def test_every_page_has_a_description(client):
+    for path in ("/", "/research", "/colors"):
+        assert b'<meta name="description"' in client.get(path).data

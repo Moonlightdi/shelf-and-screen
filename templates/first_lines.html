@@ -23,6 +23,11 @@
         position: relative;
         padding: clamp(30px, 6vw, 54px) clamp(24px, 6vw, 60px);
         margin-bottom: 26px;
+        /* room for the line before it arrives, so the page doesn't jump */
+        min-height: 190px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
     .quote::before {
         content: "“";
@@ -45,7 +50,7 @@
     }
     .quote.swap p { animation: rise 0.7s var(--ease) both; }
 
-    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 132px; }
     .option {
         padding: 16px 18px;
         border-radius: 18px;
@@ -91,7 +96,7 @@
         <h1 class="rise">First lines</h1>
         <p class="note rise" style="animation-delay: 0.08s">Every great book begins with one sentence. Guess the book from its first line.</p>
 
-        <div class="moons" id="moons" aria-label="progress"></div>
+        <div class="moons" id="moons" role="img" aria-label="progress"></div>
 
         <div class="quote panel" id="quote"><p id="line"></p></div>
         <div class="options" id="options"></div>

@@ -2,6 +2,8 @@
 
 {% block title %}Find a book by its color · Shelf & Screen{% endblock %}
 
+{% block description %}Pick a color, or a color from any photo, and find books whose covers match it.{% endblock %}
+
 {% block head %}
 <meta property="og:title" content="What color is your next book?">
 <meta property="og:description" content="Pick a color, or a color from any photo, and find books whose covers match it.">
@@ -15,7 +17,7 @@
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); transition: background 0.3s var(--ease); }
     .current span { font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 4px 9px; border-radius: 6px;
         background: rgba(0, 0, 0, 0.35); color: #fff; }
-    .tools h3 { margin: 0 0 10px; font-size: 15px; color: var(--silver); font-weight: 600; }
+    .tools-label { margin: 0 0 10px; font-size: 15px; color: var(--silver); font-weight: 600; }
     .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .swatches button { width: 40px; height: 40px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; padding: 0;
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); transition: transform 0.15s; }
@@ -66,7 +68,7 @@
 <section class="panel picker rise">
     <div class="current" id="current"><span id="hex"></span></div>
     <div class="tools">
-        <h3>pick a color</h3>
+        <p class="tools-label">pick a color</p>
         <div class="swatches" id="swatches"></div>
         <div class="row">
             <input type="color" id="custom" aria-label="any color">
