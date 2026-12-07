@@ -1,0 +1,136 @@
+{% extends "layout.html" %}
+
+{% block title %}About · Shelf & Screen{% endblock %}
+{% block description %}The story of Shelf & Screen: a night library that reads the mood of a book from its cover, and a small study of whether you can judge a book by its cover.{% endblock %}
+
+{% block head %}
+<style>
+    .about { max-width: 900px; margin: 0 auto; }
+    .about .story { font-size: 19px; line-height: 1.75; color: var(--moon); opacity: 0.9; max-width: 720px; }
+    .about .story p { margin: 0 0 18px; }
+
+    .ledger-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 10px 0 0;
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 29px, #d9cdb0 29px 30px); color: #2b2118;
+        border-radius: 4px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4); font-family: var(--type); }
+    .ledger-row div { padding: 22px 24px 20px; border-right: 1px dashed rgba(43, 33, 24, 0.25); border-bottom: 1px dashed rgba(43, 33, 24, 0.25); }
+    .ledger-row div:nth-child(3n) { border-right: 0; }
+    .ledger-row div:nth-last-child(-n+3) { border-bottom: 0; }
+    .ledger-row b { display: block; font-size: 34px; line-height: 1.1; font-weight: 400; }
+    .ledger-row span { font-size: 14px; color: #6b5a48; }
+    .ledger-note { font-size: 13px; color: var(--silver); margin-top: 10px; }
+
+    .finding { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .finding .panel { padding: 24px; }
+    .finding .big { font-family: var(--serif); font-size: 52px; line-height: 1; color: var(--moon); }
+    .finding .vs { color: var(--silver); font-size: 15px; margin-top: 8px; }
+    .genre-bars { display: grid; gap: 8px; margin-top: 6px; }
+    .genre-bars div { display: grid; grid-template-columns: 130px 1fr 42px; gap: 10px; align-items: center; font-size: 14px; }
+    .genre-bars i { display: block; height: 8px; border-radius: 4px; background: var(--paper); }
+    .genre-bars em { font-style: normal; color: var(--moon); text-align: right; }
+
+    .made { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .made li { padding: 20px 22px; }
+    .made b { display: block; color: var(--moon); font-family: var(--serif); font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+    .made span { font-size: 15px; line-height: 1.55; }
+    .made code { font-size: 13px; color: var(--moonglow); }
+
+    .promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .promises div { padding: 20px 22px; border-left: 2px solid var(--paper); }
+    .promises b { display: block; color: var(--moon); margin-bottom: 4px; }
+    .promises span { font-size: 15px; }
+
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    @media (max-width: 760px) {
+        .ledger-row { grid-template-columns: repeat(2, 1fr); }
+        .ledger-row div:nth-child(3n) { border-right: 1px dashed rgba(43, 33, 24, 0.25); }
+        .ledger-row div:nth-child(2n) { border-right: 0; }
+        .ledger-row div:nth-last-child(-n+3) { border-bottom: 1px dashed rgba(43, 33, 24, 0.25); }
+        .ledger-row div:nth-last-child(-n+2) { border-bottom: 0; }
+        .finding, .made, .promises { grid-template-columns: 1fr; }
+        .genre-bars div { grid-template-columns: 110px 1fr 38px; }
+        .about .story { font-size: 17px; }
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<article class="about">
+    <span class="label rise">about the night library</span>
+    <h1 class="rise">A library that stays open after dark</h1>
+    <div class="story rise">
+        <p>My mom is a librarian, so I grew up surrounded by books, and I always noticed that covers have a mood before you even read the first page. Shelf &amp; Screen is a web app built around that feeling. You search for a book, and the app looks at the colors of its cover, decides what mood the book has, plays it as a little melody and suggests films with the same feeling. If the book is old enough to be in the public domain, you can read it right on the site.</p>
+        <p>I wanted the whole site to feel like a library at night, so the design is a dark sky with stars, and the moon in the corner shows the real phase of the moon tonight.</p>
+    </div>
+
+    <section class="section">
+        <span class="label">the library ledger</span>
+        <h2>So far</h2>
+        {% if numbers.readers >= 25 %}
+        <div class="ledger-row">
+            <div><b>{{ "{:,}".format(numbers.readers) }}</b><span>readers came in</span></div>
+            <div><b>{{ "{:,}".format(numbers.books) }}</b><span>books opened</span></div>
+            <div><b>{{ "{:,}".format(numbers.pages) }}</b><span>pages read</span></div>
+            <div><b>{{ "{:,}".format(numbers.guesses) }}</b><span>covers guessed</span></div>
+            <div><b>{{ "{:,}".format(numbers.cards) }}</b><span>library cards</span></div>
+            <div><b>{{ "{:,}".format(numbers.notes) }}</b><span>notes in the margins</span></div>
+        </div>
+        <p class="ledger-note">Counted live and anonymously: the library never knows who you are.</p>
+        {% else %}
+        <p class="note">The library has only just opened its doors. The ledger fills in as readers come: books opened, pages read, covers guessed. Counted anonymously, always.</p>
+        {% endif %}
+    </section>
+
+    <section class="section">
+        <span class="label">the question behind it</span>
+        <h2>Can you judge a book by its cover?</h2>
+        <p class="note">I collected {{ "{:,}".format(research.total) }} covers from eight genres and taught a simple program to guess the genre from colors alone.</p>
+        <div class="finding">
+            <div class="panel">
+                <div class="big">{{ research.accuracy | round | int }}%</div>
+                <div class="vs">the machine, from colors only · {{ research.chance | round | int }}% would be pure luck</div>
+                {% if live.total %}
+                    <div class="big" style="margin-top: 22px;">{{ live.people_pct }}%</div>
+                    <div class="vs">real readers on the same covers · {{ live.total }} guesses so far</div>
+                {% endif %}
+            </div>
+            <div class="panel">
+                <div class="vs" style="margin: 0 0 12px;">how often each genre was recognized</div>
+                <div class="genre-bars">
+                    {% for g in research.genres | sort(attribute="recognized", reverse=True) %}
+                        <div><span>{{ g.name }}</span><i style="width: {{ [g.recognized, 2] | max }}%"></i><em>{{ g.recognized }}%</em></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="links"><a class="btn primary" href="/research">read the whole study</a><a class="btn" href="/daily">play today's drawer</a></div>
+    </section>
+
+    <section class="section">
+        <span class="label">how it's made</span>
+        <h2>Under the cover</h2>
+        <ul class="made">
+            <li class="panel"><b>Colors, from scratch</b><span>Every cover is shrunk to 100×100 pixels and grouped into five colors with k-means, written by hand in <code>palette.py</code>.</span></li>
+            <li class="panel"><b>Colors as eyes see them</b><span>Finding a book by color compares colors in CIE Lab space, where the distance between two colors matches how different they look.</span></li>
+            <li class="panel"><b>Whole books, legally</b><span>The reader opens {{ classics }}+ classics in full from Project Gutenberg and checks the author, so a modern book is never swapped for an old one.</span></li>
+            <li class="panel"><b>Honest statistics</b><span>People against the machine is shown with 95% confidence intervals (Wilson score), and the raw answers can be downloaded.</span></li>
+            <li class="panel"><b>Accounts without personal data</b><span>A library card is a random number. No name, email or password is ever stored.</span></li>
+            <li class="panel"><b>Checked on every change</b><span>Automatic tests run on GitHub with every commit, from the research data to every page of the site.</span></li>
+        </ul>
+    </section>
+
+    <section class="section">
+        <span class="label">house rules</span>
+        <h2>What this library promises</h2>
+        <div class="promises">
+            <div><b>Nothing personal</b><span>No names, emails or passwords. Visitors are counted with a random id.</span></div>
+            <div><b>Only free books</b><span>Everything you can read here is in the public domain.</span></div>
+            <div><b>Reading, not homework</b><span>Short stories, games and a daily drawer, so a book feels like a night out.</span></div>
+        </div>
+        <div class="links">
+            <a class="btn" href="https://github.com/Moonlightdi/shelf-and-screen" target="_blank" rel="noopener">the code on GitHub</a>
+            <a class="btn" href="https://youtu.be/Gh4zDBMH5gw" target="_blank" rel="noopener">watch the video demo</a>
+        </div>
+    </section>
+</article>
+{% endblock %}

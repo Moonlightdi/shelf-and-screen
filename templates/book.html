@@ -16,6 +16,11 @@
 {% endblock %}
 
 {% block head %}
+<style>
+    .twins { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .twin-strip { display: flex; height: 5px; margin-top: 10px; border-radius: 3px; overflow: hidden; }
+    .twin-strip i { flex: 1; }
+</style>
 {% set og_line = vibe_lines.get(mood.name, "") if mood else "" %}
 <meta property="og:type" content="book">
 <meta property="og:title" content="{{ title }}{% if mood %} · {{ mood.name }}{% endif %}">
@@ -201,6 +206,30 @@
         </div>
     </div>
 </section>
+
+{% if twins %}
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <span class="label">same colors, another story</span>
+                <h2>Books that look like this one</h2>
+            </div>
+            <p class="note">Found among 1,200 covers by their colors alone. <a href="/colors?c={{ palette[0][1:] }}">See more in this color →</a></p>
+        </div>
+        <div class="grid twins">
+            {% for twin in twins %}
+                <div class="card">
+                    <a href="/search?q={{ twin.title | urlencode }}">
+                        <div class="cover" style="background: linear-gradient(165deg, {{ twin.palette[0] }}, {{ twin.palette[1] or twin.palette[0] }})"><img src="{{ twin.cover }}" alt="Cover of {{ twin.title }}" loading="lazy"></div>
+                        <div class="twin-strip">{% for c in twin.palette %}<i style="background: {{ c }}"></i>{% endfor %}</div>
+                        <strong>{{ twin.title }}</strong>
+                        <span>{{ twin.genre }}</span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
 
 {% if films %}
     <section class="section">

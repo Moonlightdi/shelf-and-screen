@@ -90,3 +90,16 @@ def test_warm_up_works_when_the_site_starts(monkeypatch):
     import app as site
     monkeypatch.setattr(site, "get_shelf", lambda books: [])
     site.warm_up()
+
+
+def test_about_page_shows_live_numbers(client):
+    response = client.get("/about")
+    assert response.status_code == 200
+    assert b"So far" in response.data and b"Can you judge a book by its cover?" in response.data
+
+
+def test_same_colors_finds_lookalike_covers():
+    import app as site
+    twins = site.same_colors(["#8a1f1f", "#111111", "#d9c8a0"], "Some Title")
+    assert len(twins) == 6
+    assert len({t["title"] for t in twins}) == 6

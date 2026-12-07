@@ -1,5 +1,6 @@
 # Parts of this file written with help from Claude.
 import csv
+import math
 import hmac
 import json
 import os
@@ -16,7 +17,7 @@ from flask import Flask, jsonify, redirect, render_template, request, url_for, R
 import requests
 
 from gutenberg import chapters, find_free_book, load_pages
-from moods import MOODS, detect_mood, get_films
+from moods import MOODS, detect_mood, get_films, hex_to_rgb
 from palette import get_palette
 from research import GENRES, features as cover_features
 
@@ -505,6 +506,7 @@ def book(work_id):
         palette=info["palette"],
         mood=mood,
         films=films,
+        twins=same_colors(info["palette"], info["title"]),
         work_id=work_id
     )
 
@@ -785,6 +787,48 @@ def people_vs_machine():
     return result
 
 
+def to_lab(hex_color):
+    """A color as people see it (CIE Lab), so 'close' colors really look close"""
+    def linear(v):
+        v /= 255
+        return ((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92
+    r, g, b = (linear(c) for c in hex_to_rgb(hex_color))
+    x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047
+    y = r * 0.2126 + g * 0.7152 + b * 0.0722
+    z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883
+    f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+    x, y, z = f(x), f(y), f(z)
+    return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+
+
+def same_colors(palette, title="", n=6):
+    """Books from the research shelf whose covers look like this palette.
+    The main colors count most: each color of this cover looks for its twin on the other one."""
+    if not palette:
+        return []
+    mine = [to_lab(c) for c in palette[:3]]
+    weights = [3, 2, 1][:len(mine)]
+    scored = []
+    for row in game_data()["rows"]:
+        if row["title"].strip().lower() == title.strip().lower():
+            continue
+        theirs = [to_lab(c) for c in row["palette"].split()[:3]]
+        score = sum(w * min(math.dist(c, t) + 12 * i for i, t in enumerate(theirs))
+                    for w, c in zip(weights, mine)) / sum(weights)
+        scored.append((score, row))
+    scored.sort(key=lambda pair: pair[0])
+    seen, found = set(), []
+    for score, row in scored:
+        if row["title"].lower() in seen:
+            continue
+        seen.add(row["title"].lower())
+        found.append({"title": row["title"], "genre": GENRES.get(row["genre"], ""), "palette": row["palette"].split(),
+                      "cover": f"https://covers.openlibrary.org/b/id/{row['cover_id']}-M.jpg"})
+        if len(found) == n:
+            break
+    return found
+
+
 @app.route("/colors")
 def colors():
     """Find a book by its color: the 1,200 research covers, matched in the browser"""
@@ -977,6 +1021,31 @@ def admin():
 
     return render_template("admin.html", stats=stats, days=days, notes=notes, key=key,
                            reports_to_hide=REPORTS_TO_HIDE)
+
+
+def library_numbers():
+    """Public, anonymous totals for the About page: no one can be recognized from them"""
+    db = notes_db()
+    number = lambda sql, *args: db.execute(sql, args).fetchone()[0]
+    found = {
+        "readers": number("SELECT COUNT(DISTINCT visitor) FROM events"),
+        "books": number("SELECT COUNT(*) FROM events WHERE kind = 'book'"),
+        "pages": number("SELECT COUNT(*) FROM events WHERE kind = 'read'"),
+        "notes": number("SELECT COUNT(*) FROM notes WHERE reports < ?", REPORTS_TO_HIDE),
+    }
+    db.close()
+    found["cards"] = card_count()
+    found["guesses"] = people_vs_machine()["total"]
+    return found
+
+
+@app.route("/about")
+def about():
+    count("about")
+    with open(os.path.join(BASE_DIR, "research_results.json"), encoding="utf-8") as file:
+        research = json.load(file)
+    return render_template("about.html", numbers=library_numbers(), research=research,
+                           live=people_vs_machine(), classics=len(PICKS_POOL))
 
 
 @app.route("/admin/delete/<int:note_id>", methods=["POST"])
