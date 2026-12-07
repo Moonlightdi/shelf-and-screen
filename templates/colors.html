@@ -60,6 +60,10 @@
     .c-book strong { display: block; font-size: 14px; margin-top: 8px; line-height: 1.3; }
     .c-book small { color: var(--silver); font-size: 12px; }
 
+    .current.two { position: relative; }
+    .more-row { display: flex; justify-content: center; margin: 34px 0 10px; }
+    #second-btn[aria-pressed="true"] { border-color: var(--paper); color: var(--paper); }
+    .pick-hint { display: block; margin: -8px 0 14px; font-family: var(--type); font-size: 13px; color: var(--paper); }
     @media (max-width: 700px) {
         .picker { grid-template-columns: 1fr; }
         .current { aspect-ratio: auto; height: 110px; }
@@ -79,11 +83,13 @@
     <div class="current" id="current"><span id="hex"></span></div>
     <div class="tools">
         <p class="tools-label">pick a color</p>
+        <span class="pick-hint" id="pick-hint" hidden>now pick the second color</span>
         <div class="swatches" id="swatches"></div>
         <div class="row">
             <input type="color" id="custom" aria-label="any color">
             <button class="btn primary" id="photo-btn">take a color from a photo</button>
             <button class="btn" id="random-btn">surprise me</button>
+            <button class="btn" id="second-btn" aria-pressed="false">+ mix in a second color</button>
             <button class="btn" id="share-btn">copy link</button>
             <input type="file" id="photo-input" accept="image/*" hidden>
         </div>
@@ -101,6 +107,7 @@
 <div class="mix" id="mix"></div>
 <div class="mix-legend" id="mix-legend"></div>
 <div class="c-grid" id="grid"></div>
+<div class="more-row"><button class="btn" id="more-btn" hidden>show 24 more</button></div>
 {% endblock %}
 
 {% block scripts %}
@@ -131,34 +138,57 @@
     function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
     BOOKS.forEach(function(b) { b.lab = b.p.map(lab); });
 
-    function match(hex) {
-        const target = lab(hex);
-        // the main color of a cover counts most; a small accent counts less
+    // how close a cover comes to one color: the main color must be close,
+    // an accent only counts if it is much closer (a fixed penalty per rank)
+    function closeness(b, target, penalty) {
+        let best = Infinity;
+        b.lab.forEach(function(c, i) { best = Math.min(best, dist(target, c) + penalty * i); });
+        return best;
+    }
+    // one color, or two: then a cover needs both, and the worse of the two decides
+    function match(hex, hex2) {
+        const t1 = lab(hex), t2 = hex2 ? lab(hex2) : null;
         return BOOKS.map(function(b) {
-            let best = Infinity;
-            // a fixed penalty per rank: the main color must be close, an accent only counts if it's much closer
-            b.lab.forEach(function(c, i) { best = Math.min(best, dist(target, c) + 22 * i); });
-            return {book: b, score: best};
-        }).sort(function(a, b) { return a.score - b.score; }).slice(0, 24);
+            const score = t2 ? Math.max(closeness(b, t1, 10), closeness(b, t2, 10)) + 0.25 * Math.min(closeness(b, t1, 10), closeness(b, t2, 10))
+                             : closeness(b, t1, 22);
+            return {book: b, score: score};
+        }).sort(function(a, b) { return a.score - b.score; });
     }
 
     function textColor(hex) { const c = rgb(hex); return (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) > 150 ? "#111" : "#fff"; }
 
     // ---------- show ----------
-    let current = null;
+    let current = null, currentName = "", second = null, secondName = "", waitingForSecond = false;
+    let ranked = [], shown = 0;
+    const PAGE = 24, MAX = 120;
+    function nameOf(hex) { const known = SWATCHES.find(function(s) { return s[0] === hex; }); return known ? known[1] : ""; }
+
     function choose(hex, name) {
         hex = hex.toLowerCase();
-        if (!name) { const known = SWATCHES.find(function(s) { return s[0] === hex; }); if (known) name = known[1]; }
-        current = hex;
-        $("current").style.background = hex;
-        $("hex").textContent = (name ? name + " · " : "") + hex;
-        $("custom").value = hex;
-        document.querySelectorAll(".swatches button").forEach(function(b) { b.classList.toggle("on", b.dataset.hex === hex); });
-        try { history.replaceState(null, "", "?c=" + hex.slice(1)); } catch (e) {}
+        name = name || nameOf(hex);
+        if (waitingForSecond) { second = hex; secondName = name; waitingForSecond = false; }
+        else { current = hex; currentName = name; }
+        draw();
+    }
 
-        const found = match(hex);
-        $("result-title").textContent = name ? "Books the color of " + name : "Books in this color";
-        $("result-note").textContent = "the " + found.length + " closest of " + BOOKS.length + " covers";
+    function draw() {
+        const hex = current, name = currentName;
+        $("current").style.background = second ? "linear-gradient(135deg, " + hex + " 0 50%, " + second + " 50% 100%)" : hex;
+        $("hex").textContent = second ? (name || hex) + " + " + (secondName || second) : (name ? name + " · " : "") + hex;
+        $("custom").value = waitingForSecond ? (second || hex) : hex;
+        $("pick-hint").hidden = !waitingForSecond;
+        $("second-btn").setAttribute("aria-pressed", second || waitingForSecond ? "true" : "false");
+        $("second-btn").textContent = second ? "× back to one color" : waitingForSecond ? "pick it above…" : "+ mix in a second color";
+        document.querySelectorAll(".swatches button").forEach(function(b) { b.classList.toggle("on", b.dataset.hex === hex || b.dataset.hex === second); });
+        try { history.replaceState(null, "", "?c=" + hex.slice(1) + (second ? "&c2=" + second.slice(1) : "")); } catch (e) {}
+
+        ranked = match(hex, second);
+        shown = 0;
+        const found = ranked.slice(0, PAGE);
+        const label = function(n, h) { return n || "this color"; };
+        $("result-title").textContent = second ? "Books of " + label(name, hex) + " and " + label(secondName, second)
+                                               : (name ? "Books the color of " + name : "Books in this color");
+        $("result-note").textContent = "the closest of " + BOOKS.length + " covers";
 
         // which genres live in this color
         const genres = {};
@@ -177,7 +207,11 @@
         });
 
         $("grid").innerHTML = "";
-        found.forEach(function(f) {
+        showMore();
+    }
+
+    function showMore() {
+        ranked.slice(shown, shown + PAGE).forEach(function(f) {
             const b = f.book;
             const a = document.createElement("a");
             a.className = "c-book";
@@ -204,7 +238,15 @@
             a.appendChild(box); a.appendChild(strip); a.appendChild(title); a.appendChild(genre);
             $("grid").appendChild(a);
         });
+        shown = Math.min(shown + PAGE, ranked.length);
+        $("more-btn").hidden = shown >= Math.min(MAX, ranked.length);
     }
+    $("more-btn").addEventListener("click", showMore);
+    $("second-btn").addEventListener("click", function() {
+        if (second || waitingForSecond) { second = null; secondName = ""; waitingForSecond = false; }
+        else { waitingForSecond = true; }
+        draw();
+    });
 
     SWATCHES.forEach(function(s) {
         const b = document.createElement("button");
@@ -257,7 +299,12 @@
 
     // ---------- start: a color from the link, or tonight's midnight blue ----------
     const fromLink = new URLSearchParams(location.search).get("c");
-    if (fromLink && /^[0-9a-f]{6}$/i.test(fromLink)) choose("#" + fromLink);
+    const fromLink2 = new URLSearchParams(location.search).get("c2");
+    if (fromLink && /^[0-9a-f]{6}$/i.test(fromLink)) {
+        current = "#" + fromLink.toLowerCase(); currentName = nameOf(current);
+        if (fromLink2 && /^[0-9a-f]{6}$/i.test(fromLink2)) { second = "#" + fromLink2.toLowerCase(); secondName = nameOf(second); }
+        draw();
+    }
     else choose(SWATCHES[0][0], SWATCHES[0][1]);
 })();
 </script>
