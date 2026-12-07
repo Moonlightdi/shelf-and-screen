@@ -208,6 +208,37 @@
     .book-map form { display: flex; align-items: center; gap: 6px; margin: 0; }
     .book-map .left { white-space: nowrap; }
 
+    /* how far into the whole book you are: a thin line along the top of the window */
+    .book-line { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: rgba(244, 236, 216, 0.12); }
+    .book-line i { display: block; height: 100%; background: var(--paper, #f4ecd8); }
+
+    /* contents: a library index card that slides in from the side */
+    .toc-open { display: inline-flex; align-items: center; gap: 8px; max-width: 340px; padding: 8px 14px; border-radius: 10px;
+        border: 1px solid var(--line); background: none; color: var(--moon); font: inherit; font-size: 14px; cursor: pointer; }
+    .toc-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toc-open:hover { border-color: var(--moonglow); }
+    .toc-shade { position: fixed; inset: 0; z-index: 70; background: rgba(5, 6, 20, 0.55); }
+    .toc { position: fixed; top: 0; bottom: 0; left: 0; z-index: 71; width: min(380px, 88vw); overflow-y: auto;
+        padding: 22px 0 40px; color: #2b2118; font-family: var(--type, "Courier New", monospace);
+        background: linear-gradient(90deg, transparent 44px, rgba(186, 72, 72, 0.4) 44px 46px, transparent 46px),
+            #f4ecd8 repeating-linear-gradient(#f4ecd8 0 33px, #d9cdb0 33px 34px);
+        background-attachment: local;
+        box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5); transform: translateX(-105%); transition: transform 0.35s var(--ease); }
+    .toc.open { transform: none; }
+    .toc-head { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 0 60px; color: #8a2b22; letter-spacing: 2px; text-transform: uppercase; font-size: 14px; }
+    .toc-head button { background: none; border: 0; font-size: 28px; line-height: 1; color: #2b2118; cursor: pointer; }
+    .toc-whole { margin: 14px 20px 6px 60px; height: 6px; border-radius: 3px; background: rgba(43, 33, 24, 0.15); overflow: hidden; }
+    .toc-whole i { display: block; height: 100%; background: #8a2b22; }
+    .toc-where { margin: 0 20px 14px 60px; font-size: 13px; color: #6b5a48; }
+    .toc ol { list-style: none; margin: 0; padding: 0; }
+    .toc li a { display: flex; gap: 12px; justify-content: space-between; padding: 7px 20px 7px 60px; min-height: 34px;
+        color: #2b2118; text-decoration: none; font-size: 15px; line-height: 20px; }
+    .toc li a:hover { background: rgba(138, 43, 34, 0.08); }
+    .toc li.read a { color: #9a8a72; }
+    .toc li.here a { background: rgba(138, 43, 34, 0.12); color: #8a2b22; }
+    .toc li.here a span::before { content: "▸ "; }
+    .toc li em { font-style: normal; color: #6b5a48; flex: none; }
+
     .not-free { max-width: 580px; margin: 6vh auto; padding: 44px 36px; text-align: center; }
 
     @media (max-width: 700px) {
@@ -254,13 +285,15 @@
             </div>
         </div>
 
+        <div class="book-line" title="{{ (page / total * 100) | round | int }}% of the book"><i style="width: {{ (page / total * 100) | round(1) }}%"></i></div>
         <div class="book-map">
             {% if contents | length > 1 %}
-                <select id="contents" aria-label="chapters">
-                    {% for chapter in contents %}
-                        <option value="{{ chapter.page }}" {% if chapter.page <= page and (loop.last or loop.nextitem.page > page) %}selected{% endif %}>{{ chapter.title[:60] }}</option>
-                    {% endfor %}
-                </select>
+                {% set ns = namespace(current="") %}
+                {% for chapter in contents %}{% if chapter.page <= page %}{% set ns.current = chapter.title %}{% endif %}{% endfor %}
+                <button class="toc-open" id="toc-open" type="button" aria-controls="toc" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h14"/></svg>
+                    <span>{{ (ns.current or "contents")[:42] }}</span>
+                </button>
             {% endif %}
             <span class="left">{% set minutes = (words_left / 230) | round | int %}{% if minutes >= 120 %}about {{ (minutes / 60) | round | int }} hours left in the book{% else %}about {{ [minutes, 1] | max }} min left in the book{% endif %}</span>
             <form method="get">
@@ -269,6 +302,26 @@
                 <span>of {{ total }}</span>
             </form>
         </div>
+
+        {% if contents | length > 1 %}
+        <div class="toc-shade" id="toc-shade" hidden></div>
+        <aside class="toc" id="toc" aria-label="contents" hidden>
+            <div class="toc-head">
+                <span>contents</span>
+                <button type="button" id="toc-close" aria-label="close">×</button>
+            </div>
+            <div class="toc-whole"><i style="width: {{ (page / total * 100) | round(1) }}%"></i></div>
+            <p class="toc-where">page {{ page }} of {{ total }} · {{ (page / total * 100) | round | int }}% of the book</p>
+            <ol>
+                {% for chapter in contents %}
+                    {% set is_here = chapter.page <= page and (loop.last or loop.nextitem.page > page) %}
+                    <li class="{{ 'here' if is_here }}{{ ' read' if chapter.page < page and not is_here }}">
+                        <a href="?page={{ chapter.page }}"><span>{{ chapter.title }}</span><em>{{ chapter.page }}</em></a>
+                    </li>
+                {% endfor %}
+            </ol>
+        </aside>
+        {% endif %}
 
         <article class="reader" id="reader">
             {% for paragraph in paragraphs %}
@@ -323,8 +376,20 @@
     const bookmarkKey = "reading:" + workId;
 
     // ---------- chapters: jump straight to one ----------
-    const contents = document.getElementById("contents");
-    if (contents) contents.addEventListener("change", function() { location.href = "?page=" + contents.value; });
+    const toc = document.getElementById("toc"), shade = document.getElementById("toc-shade"), tocOpen = document.getElementById("toc-open");
+    function showToc(open) {
+        if (!toc) return;
+        if (open) { toc.hidden = false; shade.hidden = false; requestAnimationFrame(function() { toc.classList.add("open"); });
+            const here = toc.querySelector("li.here"); if (here) here.scrollIntoView({block: "center"}); }
+        else { toc.classList.remove("open"); shade.hidden = true; setTimeout(function() { if (!toc.classList.contains("open")) toc.hidden = true; }, 350); }
+        tocOpen.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    if (toc) {
+        tocOpen.addEventListener("click", function() { showToc(true); });
+        document.getElementById("toc-close").addEventListener("click", function() { showToc(false); });
+        shade.addEventListener("click", function() { showToc(false); });
+        document.addEventListener("keydown", function(e) { if (e.key === "Escape") showToc(false); });
+    }
 
     function readValue(key) {
         try { return localStorage.getItem(key); } catch (e) { return null; }
