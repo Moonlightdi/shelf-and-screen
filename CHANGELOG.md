@@ -2,6 +2,12 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 3.0 · Emoji books · December 9, 2026
+
+- **The new daily game** (`/daily`): five classics a day, each told in emojis (🐋⚓🌊🦵😤). Pick the title from six. A miss gives a clue, first the year, then the author; you get 3, 2 or 1 points. The answer shows the cover and opens the book, free to read here. Share your day as a row of colored squares, and keep a streak.
+- 74 books, each one before any comes back; the answers stay on the server.
+- The color game moved to the research page, where it belongs to the study. Its first clue now shows the cover's five colors clearly, as bands.
+
 ## 2.9 · A new daily game, faster languages · December 9, 2026
 
 - **The daily game, redone:** a real cover is hidden in a window. First you see only its colors, floating like a cloud (exactly what the machine sees, so the study stays fair: only first guesses count). Every miss opens the cover more: big pixels, then smaller ones, and at the end the cover turns around and shows itself.

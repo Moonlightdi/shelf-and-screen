@@ -1055,7 +1055,6 @@ def research_wall():
 
 
 @app.route("/research")
-@app.route("/daily")
 def research():
     """Can you judge a book by its cover? Results made by research.py"""
     try:
@@ -1064,7 +1063,7 @@ def research():
     except (OSError, ValueError):
         data = None
     count("research")
-    return render_template("research.html", data=data, daily=request.path == "/daily", live=people_vs_machine(),
+    return render_template("research.html", data=data, daily=False, live=people_vs_machine(),
                            wall=research_wall())
 
 
@@ -1701,3 +1700,5 @@ from extras import extras
 app.register_blueprint(extras)
 from cards import cards, card_count
 app.register_blueprint(cards)
+from puzzles import puzzles
+app.register_blueprint(puzzles)

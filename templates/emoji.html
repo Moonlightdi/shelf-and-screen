@@ -1,0 +1,209 @@
+{% extends "layout.html" %}
+
+{% block title %}Emoji books · Shelf & Screen{% endblock %}
+{% block description %}Five classic books a day, each told in a few emojis. Can you guess them all?{% endblock %}
+
+{% block head %}
+<style>
+    .eg { max-width: 760px; margin: 0 auto; }
+    .eg-head { text-align: center; margin: 36px 0 22px; }
+    .eg-head h1 { margin: 6px 0 8px; font-size: clamp(36px, 6vw, 56px); }
+    .eg-head p { margin: 0; color: var(--silver); }
+    .eg-dots { display: flex; justify-content: center; gap: 8px; margin: 18px 0 0; }
+    .eg-dots i { width: 34px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); transition: background 0.3s; }
+    .eg-dots i.now { background: rgba(255, 255, 255, 0.55); }
+    .eg-dots i.p3 { background: #1db954; } .eg-dots i.p2 { background: #a3d65c; } .eg-dots i.p1 { background: #f5b83d; } .eg-dots i.p0 { background: #e5484d; }
+    .eg-card { position: relative; padding: 34px 28px 28px; border-radius: 24px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); text-align: center; }
+    .eg-emojis { font-size: clamp(46px, 11vw, 84px); line-height: 1.2; letter-spacing: 0.08em; margin: 4px 0 18px; animation: eg-in 0.5s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes eg-in { from { transform: scale(0.6); opacity: 0; } }
+    .eg-clues { min-height: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; }
+    .eg-clues span { padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--moon); font-weight: 700; animation: eg-in 0.4s ease both; }
+    .eg-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .eg-options button { padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: var(--moon);
+        font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.15s, background 0.15s; }
+    .eg-options button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); transform: scale(1.02); }
+    .eg-options button.wrong { opacity: 0.35; text-decoration: line-through; animation: shake 0.35s; }
+    .eg-options button.right { background: #1db954; border-color: #1db954; color: #fff; opacity: 1; }
+    @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .eg-answer { display: none; grid-template-columns: 130px 1fr; gap: 22px; align-items: center; text-align: left; margin-top: 22px; animation: eg-in 0.4s ease both; }
+    .eg-answer.show { display: grid; }
+    .eg-answer img { width: 130px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: #2a2650; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); }
+    .eg-answer h2 { margin: 0 0 4px; font-size: 26px; }
+    .eg-answer p { margin: 0 0 12px; color: var(--silver); }
+    .eg-answer .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .eg-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; font-weight: 800; color: #fff; opacity: 0; }
+    .eg-badge.on { animation: pop 0.4s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+    .eg-badge.ok { background: #1db954; } .eg-badge.no { background: #e5484d; }
+    @keyframes pop { from { transform: translateX(-50%) scale(0.4); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+    .eg-done { display: none; text-align: center; }
+    .eg-done.show { display: block; }
+    .eg-done .score { font-size: 64px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    .eg-done .grid { font-size: 30px; letter-spacing: 4px; margin: 14px 0; white-space: nowrap; }
+    .eg-done p { color: var(--silver); }
+    .eg-more { text-align: center; margin: 22px 0 0; color: var(--silver); font-size: 14px; }
+    @media (max-width: 600px) { .eg-options { grid-template-columns: 1fr; } .eg-answer { grid-template-columns: 96px 1fr; } .eg-answer img { width: 96px; } }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="eg">
+    <div class="eg-head">
+        <span class="label">daily · emoji books no. <span id="eg-no">{{ today }}</span></span>
+        <h1>Guess the book</h1>
+        <p>Five classics, told in emojis. Every miss gives you a clue.</p>
+        <div class="eg-dots" id="eg-dots"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="eg-card" id="eg-card">
+        <span class="eg-badge" id="eg-badge"></span>
+        <div id="eg-play">
+            <div class="eg-emojis" id="eg-emojis" aria-live="polite"></div>
+            <div class="eg-clues" id="eg-clues"></div>
+            <div class="eg-options" id="eg-options"></div>
+            <div class="eg-answer" id="eg-answer">
+                <img id="eg-cover" alt="">
+                <div>
+                    <h2 id="eg-title"></h2>
+                    <p id="eg-by"></p>
+                    <div class="btns">
+                        <a class="btn primary" id="eg-read">read it free</a>
+                        <button class="btn" id="eg-next" type="button">next book</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="eg-done" id="eg-done">
+            <span class="label">today's score</span>
+            <div class="score" id="eg-score"></div>
+            <div class="grid" id="eg-grid"></div>
+            <p id="eg-streak"></p>
+            <p id="eg-wait"></p>
+            <button class="btn primary" id="eg-share" type="button">share my result</button>
+        </div>
+    </div>
+    <p class="eg-more">New books every day at midnight. Like colors more? Try <a href="/research#game">the cover game</a>.</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const $ = function(id) { return document.getElementById(id); };
+    const store = {
+        get: function(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+        set: function(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    };
+    const SQUARES = ["🟥", "🟧", "🟨", "🟩"];
+    let day = null, card = 0, tries = 0, busy = false, results = [];
+
+    function dots() {
+        Array.from($("eg-dots").children).forEach(function(d, i) {
+            d.className = i < results.length ? "p" + results[i] : (i === card ? "now" : "");
+        });
+    }
+
+    function show() {
+        const p = day.puzzles[card];
+        tries = 0; busy = false;
+        $("eg-emojis").textContent = p.emojis;
+        $("eg-emojis").style.animation = "none"; void $("eg-emojis").offsetWidth; $("eg-emojis").style.animation = "";
+        $("eg-clues").innerHTML = "";
+        $("eg-answer").classList.remove("show");
+        $("eg-badge").className = "eg-badge";
+        $("eg-options").innerHTML = "";
+        p.options.forEach(function(title) {
+            const b = document.createElement("button");
+            b.type = "button"; b.textContent = title; b.dataset.title = title;
+            b.addEventListener("click", function() { guess(b); });
+            $("eg-options").appendChild(b);
+        });
+        dots();
+    }
+
+    function badge(ok, text) {
+        const b = $("eg-badge");
+        b.className = "eg-badge " + (ok ? "ok" : "no"); b.textContent = text;
+        void b.offsetWidth; b.classList.add("on");
+    }
+
+    function guess(btn) {
+        if (busy) return;
+        busy = true;
+        fetch("/api/emoji/guess", {method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({n: day.number, card: card, tries: tries, title: btn.dataset.title})})
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                busy = false;
+                if (res.clue) {
+                    btn.classList.add("wrong"); btn.disabled = true; tries++;
+                    const c = document.createElement("span"); c.textContent = res.clue; $("eg-clues").appendChild(c);
+                    return;
+                }
+                answer(res);
+            })
+            .catch(function() { busy = false; });
+    }
+
+    function answer(res) {
+        busy = true;
+        $("eg-options").querySelectorAll("button").forEach(function(b) {
+            b.disabled = true;
+            if (b.dataset.title === res.title) b.classList.add("right"); else if (!b.classList.contains("wrong")) b.style.opacity = 0.35;
+        });
+        badge(res.right, res.right ? "+" + res.points + (res.points === 3 ? " · first try!" : "") : "it was this one");
+        results.push(res.right ? res.points : 0);
+        $("eg-title").textContent = res.title;
+        $("eg-by").textContent = res.author + " · " + (res.year < 0 ? (-res.year) + " BC" : res.year);
+        $("eg-cover").style.visibility = res.cover ? "" : "hidden";
+        if (res.cover) $("eg-cover").src = res.cover;
+        $("eg-read").hidden = !res.work_id;
+        if (res.work_id) $("eg-read").href = "/book/" + res.work_id;
+        $("eg-next").textContent = card + 1 < day.puzzles.length ? "next book" : "see my score";
+        $("eg-answer").classList.add("show");
+        store.set("emoji-" + day.number, {results: results, card: card + 1});
+        dots();
+    }
+
+    function until() {
+        const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const m = Math.max(1, Math.round((next - now) / 60000));
+        return Math.floor(m / 60) + "h " + (m % 60) + "m";
+    }
+
+    function done() {
+        $("eg-play").style.display = "none";
+        $("eg-badge").className = "eg-badge";
+        $("eg-done").classList.add("show");
+        const total = results.reduce(function(a, b) { return a + b; }, 0);
+        $("eg-score").textContent = total + " / " + (day.puzzles.length * 3);
+        $("eg-grid").textContent = results.map(function(p) { return SQUARES[p]; }).join("");
+        if (day.number === day.today) {
+            const s = store.get("emoji-streak") || {last: 0, streak: 0};
+            if (s.last !== day.number) { s.streak = s.last === day.number - 1 ? s.streak + 1 : 1; s.last = day.number; store.set("emoji-streak", s); }
+            $("eg-streak").textContent = s.streak > 1 ? s.streak + " days in a row." : "";
+            $("eg-wait").textContent = "new books in " + until() + ".";
+        }
+        dots();
+    }
+
+    $("eg-next").addEventListener("click", function() {
+        card++;
+        if (card >= day.puzzles.length) done(); else show();
+    });
+    $("eg-share").addEventListener("click", function() {
+        const text = "Emoji books no. " + day.number + " · Shelf & Screen\n" + $("eg-grid").textContent + "  " + $("eg-score").textContent + "\n" + location.origin + "/daily";
+        const ok = function() { $("eg-share").textContent = "copied!"; setTimeout(function() { $("eg-share").textContent = "share my result"; }, 1800); };
+        if (navigator.share) navigator.share({text: text}).catch(function() {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok);
+    });
+
+    fetch("/api/emoji/day").then(function(r) { return r.json(); }).then(function(d) {
+        day = d;
+        const saved = store.get("emoji-" + d.number);
+        if (saved) { results = saved.results || []; card = saved.card || 0; }
+        if (card >= d.puzzles.length) done(); else show();
+    });
+})();
+</script>
+{% endblock %}
