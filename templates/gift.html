@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block title %}A book for you · Shelf & Screen{% endblock %}
+{% block description %}Someone gave you a book at the night library, with a few words on the first page.{% endblock %}
+
+{% block head %}
+<style>
+    .gift { max-width: 620px; margin: 6vh auto; text-align: center; }
+    .flyleaf { position: relative; margin: 26px auto 30px; padding: 46px 44px 40px; text-align: left; color: #2b2118;
+        background: #f6efdc; border-radius: 3px 10px 10px 3px; box-shadow: inset 14px 0 18px -12px rgba(0, 0, 0, 0.35), 0 20px 48px rgba(0, 0, 0, 0.45); }
+    .flyleaf::before { content: "ex libris"; position: absolute; top: 14px; right: 22px; font-family: var(--type); font-size: 12px; letter-spacing: 2px; color: #8a2b22; }
+    .flyleaf .book { font-family: var(--serif); font-size: 26px; font-weight: 600; text-align: center; margin: 0 0 26px; }
+    .flyleaf .words { font-family: "Caveat", "Segoe Script", cursive; font-size: 27px; line-height: 1.35; color: #2a3a6b; white-space: pre-wrap; margin: 0; }
+    .flyleaf .from { display: block; text-align: right; margin-top: 18px; font-family: "Caveat", "Segoe Script", cursive; font-size: 25px; color: #2a3a6b; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block main %}
+<section class="gift">
+    <span class="label">someone gave you a book</span>
+    <div class="flyleaf">
+        <p class="book">{{ gift.title }}</p>
+        <p class="words">{{ gift.dedication }}</p>
+        <span class="from">{% if gift.sender %}— {{ gift.sender }}{% endif %}</span>
+    </div>
+    <a class="btn primary" href="/read/{{ gift.work_id }}">open the book</a>
+    <a class="btn" href="/book/{{ gift.work_id }}">see its colors and mood</a>
+</section>
+{% endblock %}

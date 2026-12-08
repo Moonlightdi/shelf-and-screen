@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block title %}The little free library · Shelf & Screen{% endblock %}
+{% block description %}Take a slip, leave a slip: book recommendations passed between strangers at the night library.{% endblock %}
+
+{% block head %}
+<style>
+    .ll { max-width: 760px; margin: 0 auto; }
+    .ll-box { position: relative; margin: 30px auto 36px; max-width: 520px; }
+    .ll-slip { padding: 30px 30px 24px; color: #2b2118; transform: rotate(-1deg);
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 29px, #d9cdb0 29px 30px);
+        font-family: var(--type); line-height: 30px; border-radius: 2px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); }
+    .ll-slip .ll-top { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8a2b22; }
+    .ll-slip .title { display: block; font-family: var(--serif); font-size: 27px; line-height: 1.25; margin: 8px 0 12px; font-weight: 600; }
+    .ll-slip .why { font-size: 17px; margin: 0 0 8px; }
+    .ll-slip .when { display: block; text-align: right; color: #9a8a72; font-size: 13px; }
+    .ll-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+    .ll-form { display: grid; gap: 10px; max-width: 520px; margin: 0 auto; }
+    .ll-form input, .ll-form textarea { font: inherit; color: var(--moon); background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .ll-form textarea { min-height: 90px; resize: vertical; }
+    .ll-msg { text-align: center; color: var(--paper); font-family: var(--type); }
+    .ll-empty { text-align: center; color: var(--silver); font-family: var(--type); margin: 30px 0; }
+    .linkish { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; color: var(--silver); }
+</style>
+{% endblock %}
+
+{% block main %}
+<section class="section ll">
+    <span class="label">take a slip, leave a slip</span>
+    <h1>The little free library</h1>
+    <p class="note">Like the little book boxes on street corners: someone left a slip recommending a book. Take one, and leave one for the next stranger. {{ total }} {{ "slip is" if total == 1 else "slips are" }} in the box.</p>
+
+    {% if slip %}
+        <div class="ll-box">
+            <div class="ll-slip">
+                <span class="ll-top">a stranger recommends</span>
+                <span class="title">{{ slip.title }}</span>
+                <p class="why">{{ slip.why }}</p>
+                <span class="when">left {{ ago }}</span>
+            </div>
+            <div class="ll-actions">
+                <a class="btn primary" href="/search?q={{ slip.title | urlencode }}">find this book</a>
+                <a class="btn" href="/little-library">pull out another</a>
+                <button class="linkish" type="button" onclick="fetch('/api/slip/report/{{ slip.id }}',{method:'POST'}).then(function(){location.reload()})">this slip is unkind</button>
+            </div>
+        </div>
+    {% else %}
+        <p class="ll-empty">The box is empty for now. Leave the first slip.</p>
+    {% endif %}
+
+    <h2 style="text-align: center; margin-top: 40px;">Leave a slip</h2>
+    {% if message %}<p class="ll-msg">{{ message }}</p>{% endif %}
+    <form class="ll-form" method="post">
+        <input name="title" maxlength="100" placeholder="the book (title, and author if you like)" required>
+        <textarea name="why" maxlength="200" placeholder="why should a stranger read it? one or two sentences" required></textarea>
+        <button class="btn primary" type="submit">put it in the box</button>
+    </form>
+</section>
+{% endblock %}

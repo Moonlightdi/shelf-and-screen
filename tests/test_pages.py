@@ -124,3 +124,45 @@ def test_winter_shelf_can_be_previewed(client, monkeypatch):
 def test_reading_habit_is_on_every_page_and_the_shelf(client):
     assert b"/static/reading-habit.js" in client.get("/").data
     assert b"My reading habit" in client.get("/shelf").data
+
+
+def test_a_letter_waits_for_the_next_reader(client):
+    first = client.post("/api/letter/OL1W", json={"text": "Read the last chapter twice.", "place": "Almaty"})
+    assert first.get_json()["saved"]
+    # the writer doesn't get their own letter back...
+    assert client.get("/api/letter/OL1W").get_json()["letter"] is None
+    # ...but the next reader does
+    client.set_cookie("reader", "someone-else")
+    letter = client.get("/api/letter/OL1W").get_json()["letter"]
+    assert letter["text"] == "Read the last chapter twice." and letter["place"] == "Almaty"
+
+
+def test_letters_stay_kind_and_short(client):
+    assert client.post("/api/letter/OL1W", json={"text": "x" * 281}).status_code == 400
+    assert client.post("/api/letter/OL1W", json={"text": "see www.spam.com"}).status_code == 400
+
+
+def test_home_shows_tonight_in_the_library(client):
+    assert b"tonight in the library" in client.get("/").data
+
+
+def test_feelings_are_counted_once_per_reader(client):
+    client.post("/api/feeling/OL1W", json={"feeling": "moved"})
+    client.post("/api/feeling/OL1W", json={"feeling": "haunted"})
+    data = client.get("/api/feeling/OL1W").get_json()
+    assert data["total"] == 1 and data["mine"] == "haunted"
+    assert client.post("/api/feeling/OL1W", json={"feeling": "bored to death"}).status_code == 400
+
+
+def test_a_gift_opens_with_its_dedication(client):
+    link = client.post("/api/gift", json={"work_id": "OL1W", "title": "Emma", "dedication": "For Anya, who reads past midnight.", "sender": "D"}).get_json()["link"]
+    page = client.get(link)
+    assert page.status_code == 200 and b"For Anya, who reads past midnight." in page.data
+    assert client.get("/gift/nope").status_code == 404
+
+
+def test_little_library_passes_slips_between_strangers(client):
+    client.post("/little-library", data={"title": "Jane Eyre", "why": "Read it in one winter night."})
+    assert b"Jane Eyre" not in client.get("/little-library").data   # not your own slip
+    client.set_cookie("reader", "another-reader")
+    assert b"Jane Eyre" in client.get("/little-library").data

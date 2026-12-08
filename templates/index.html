@@ -93,6 +93,20 @@
     .continue .habit-line { color: var(--paper); font-family: var(--type); font-size: 13px; margin-top: 2px; }
     .continue-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
     .continue-bar span { display: block; height: 100%; background: var(--moon); }
+    /* tonight in the library: slips of paper left by real readers */
+    .slips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .slip { display: flex; flex-direction: column; gap: 8px; padding: 22px 22px 18px; text-decoration: none; color: #2b2118;
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 27px, #d9cdb0 27px 28px); border-radius: 2px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); transform: rotate(var(--tilt)); transition: transform 0.3s var(--ease); }
+    .slip:hover { transform: rotate(0deg) translateY(-3px); }
+    .slip-text { font-family: var(--serif); font-size: 19px; line-height: 28px; }
+    .slip-where { font-family: var(--type); font-size: 13px; color: #6b5a48; }
+    .slip-where b { font-weight: 400; color: #8a2b22; }
+    .slip-when { font-family: var(--type); font-size: 12px; color: #9a8a72; }
+    .slip-empty { max-width: 640px; color: var(--silver); font-family: var(--type); font-size: 15px; line-height: 1.7; }
+    .letters-waiting { margin-top: 22px; }
+    @media (max-width: 860px) { .slips { grid-template-columns: 1fr; } }
+
     /* the winter shelf: a warm window in the night */
     .winter-shelf { position: relative; padding: clamp(22px, 4vw, 40px); border-radius: 18px; overflow: hidden;
         background: radial-gradient(700px 300px at 15% 0%, rgba(255, 196, 107, 0.16), transparent 70%),
@@ -148,6 +162,38 @@
             <small class="habit-line" id="habit-line" hidden></small>
         </span>
     </a>
+</section>
+
+<section class="section tonight" id="tonight">
+    <div class="section-head">
+        <div>
+            <span class="label">tonight in the library</span>
+            <h2>{% if tonight.readers >= 2 %}{{ tonight.readers }} readers are here tonight{% else %}Real readers, real margins{% endif %}</h2>
+        </div>
+        <p class="note">Every note below was left by a person reading here, in the margin of a book, the way people write in library books with a pencil.</p>
+    </div>
+    {% if tonight.notes %}
+        <div class="slips">
+            {% for note in tonight.notes %}
+                <a class="slip" href="{{ note.link }}" style="--tilt: {{ [-1.2, 0.8, -0.4][loop.index0] }}deg">
+                    <span class="slip-text">“{{ note.text }}”</span>
+                    <span class="slip-where">in the margin of <b>{{ note.title }}</b></span>
+                    <span class="slip-when">{% if note.place %}from {{ note.place }} · {% endif %}{{ note.ago }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="slip-empty">The margins are still clean. Open any free book, tap the little circle next to a paragraph and leave the first note for the next reader.</p>
+    {% endif %}
+    {% if tonight.pages >= 50 %}
+        <p class="note letters-waiting">Together the library has read {{ "{:,}".format(tonight.pages) }} pages in {{ tonight.month }}.</p>
+    {% endif %}
+    <p class="note"><a href="/little-library">Take a slip from the little free library →</a></p>
+    {% if tonight.letters %}
+        <p class="note letters-waiting">{{ tonight.letters }} {{ "letter is" if tonight.letters == 1 else "letters are" }} waiting on the last pages of books, for whoever finishes them next.</p>
+    {% else %}
+        <p class="note letters-waiting">Finish a free book here and you can leave a letter on its last page for the next person who finishes it.</p>
+    {% endif %}
 </section>
 
 {% if winter_books %}

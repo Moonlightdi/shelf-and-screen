@@ -2,6 +2,21 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 2.3 · Gifts, feelings and a little free library · December 8, 2026
+
+- **Give a book with a dedication:** write a few words on the first page and send the link; the person opens a flyleaf with your handwriting before the book.
+- **How did it make you feel?** One word per reader on every book page, and the share of readers who felt the same.
+- **The little free library:** take a slip with a stranger's book recommendation, leave one for the next person.
+- **Reading tools:** listen (the page is read aloud, paragraph by paragraph), a 20-minute sleep timer that dims the page and keeps your place, and easy reading with clearer letters and a reading ruler.
+- The home page shows how many pages the whole library read this month.
+
+## 2.2 · Strangers who read the same book · December 8, 2026
+
+- **Letters on the last page:** when you finish a book, you find a letter from the last person who finished it, and you can leave one for the next. One letter per reader per book, no links, unkind letters can be reported.
+- **Tonight in the library:** the home page shows how many readers are here tonight and the newest notes people left in the margins. A note links straight to its paragraph, which glows for a moment.
+- **Share a line:** select words in the reader and get them typed on a library card picture.
+- **Reading habit:** the reader counts real minutes of reading, with a daily goal, a streak and eight weeks of reading days on the shelf page.
+
 ## 2.1 · New Year at the night library · December 8, 2026
 
 - From December 1 to January 10 the site gets warm string lights, quiet snow (it can be turned off, and it is off for people who prefer reduced motion), a winter reading shelf of eight free classics and a countdown to the New Year.
