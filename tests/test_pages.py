@@ -326,3 +326,15 @@ def test_emoji_books_game(client, monkeypatch):
     win = client.post("/api/emoji/guess", json={"n": day["number"], "card": 0, "tries": 1, "title": right}).get_json()
     assert win["right"] and win["points"] == 2 and win["work_id"] == "OL1W"
     assert client.get("/api/emoji/day?n=99999").status_code == 400
+
+
+def test_emoji_endless_mode(client, monkeypatch):
+    import puzzles
+    monkeypatch.setattr(puzzles, "search_book", lambda title, author: None)
+    seen = list(range(len(puzzles.BOOKS) - 1))
+    one = client.get("/api/emoji/next?seen=" + ",".join(map(str, seen))).get_json()
+    assert one["index"] == len(puzzles.BOOKS) - 1 and one["left"] == 0 and len(one["options"]) == 6
+    right = puzzles.BOOKS[one["index"]][0]
+    win = client.post("/api/emoji/guess", json={"index": one["index"], "tries": 0, "title": right}).get_json()
+    assert win["right"] and win["points"] == 3
+    assert client.post("/api/emoji/guess", json={"index": 99999, "title": "x"}).status_code == 400
