@@ -95,9 +95,18 @@
         }));
     }
 
-    function translate(starts) {
-        const items = [];
+    // what is on the screen right now (or just below it): translated first, so the page opens quickly
+    function onScreen(item) {
+        const el = item.node ? item.node.parentElement : item.el;
+        if (!el || !el.getClientRects().length) return false;
+        const r = el.getBoundingClientRect();
+        return r.bottom > -50 && r.top < innerHeight + 300;
+    }
+
+    function translate(starts, only) {
+        let items = [];
         starts.forEach(function(s) { if (s.isConnected) collect(s, items); });
+        if (only) items = items.filter(only);
         if (!items.length) return Promise.resolve();
         items.forEach(function(item) { if (memory[item.source]) apply(item, memory[item.source]); });
         const unknown = Array.from(new Set(items.filter(function(i) { return !memory[i.source]; }).map(function(i) { return i.source; })));
@@ -110,10 +119,12 @@
 
     root.lang = lang;
     function ready() {
-        const first = translate([document.body]);
-        // the page waits (hidden behind a moon) until its words arrive, but never longer than four seconds
+        // first only the words you can see: the page appears as soon as they arrive (never later than
+        // two and a half seconds), then the rest of the page is translated quietly while you read
+        const first = translate([document.body], onScreen);
         const done = function() { root.classList.remove("translating"); };
-        first.then(done); setTimeout(done, 4000);
+        first.then(function() { done(); return translate([document.body]); });
+        setTimeout(done, 2500);
 
         // later changes: modals, the cat, notes, new results
         let pending = [], timer = null;

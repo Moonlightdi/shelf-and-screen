@@ -117,42 +117,67 @@
     .archive-list button small { display: block; font-size: 11px; color: #5d5b6e; }
     .archive-list button.played { background: #e9e8f0; }
     .archive-list button.on { border-color: #5b4bd6; box-shadow: inset 0 0 0 1px #5b4bd6; }
+    /* the game: a window onto a cover that opens a little more with every miss */
     .card {
-        position: relative; max-width: 760px; margin: 0 auto; padding: 30px 34px 26px;
-        color: #121018; font-family: var(--type); font-size: 17px; line-height: 30px;
-        background: #ffffff;
-        border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        position: relative; max-width: 820px; margin: 0 auto; padding: 24px; color: var(--moon); font-size: 17px; line-height: 1.6;
+        background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
-    
-    .card-top { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #5d5b6e; }
-    .chips { display: flex; gap: 6px; margin: 14px 0 12px; height: 92px; }
-    .chips i { flex: 1; border-radius: 8px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.08); transform-origin: left; animation: lay 0.45s ease both; }
-    .chips i:nth-child(1) { flex: 2.2; } .chips i:nth-child(2) { flex: 1.8; } .chips i:nth-child(3) { flex: 1.4; }
-    @keyframes lay { from { transform: scaleX(0.2); opacity: 0; } }
-    .clue { min-height: 30px; }
-    .clue s { color: #8b8a99; }
-    .tried { color: #a33a2e; min-height: 30px; }
-    .answer { display: none; grid-template-columns: 1fr auto; gap: 20px; align-items: start; margin-top: 6px; }
-    .answer.show { display: grid; }
-    .answer img { width: 104px; aspect-ratio: 2 / 3; object-fit: cover; border: 6px solid #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); transform: rotate(3deg); background: #ddd; }
-    .answer .t { font-size: 20px; }
-    .card .next { margin-top: 10px; padding: 4px 14px; border: 1px solid #121018; border-radius: 999px; background: none; color: #121018; font: inherit; cursor: pointer; }
-    .card .next:hover { background: #121018; color: #ffffff; }
+    .card-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--silver); margin-bottom: 18px; }
+    #play { display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
+    .window { position: relative; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: #1a1830; perspective: 900px;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5); }
+    .aura { position: absolute; inset: -30%; filter: blur(30px) saturate(1.15); transition: opacity 0.6s; }
+    .aura i { position: absolute; width: 70%; height: 55%; border-radius: 50%; animation: drift 9s ease-in-out infinite alternate; }
+    .aura i:nth-child(1) { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; animation: none; }
+    .aura i:nth-child(2) { left: 5%; top: 10%; animation-duration: 7s; }
+    .aura i:nth-child(3) { left: 40%; top: 35%; animation-duration: 11s; }
+    .aura i:nth-child(4) { left: 15%; top: 55%; animation-duration: 8s; animation-delay: -3s; }
+    .aura i:nth-child(5) { left: 50%; top: 5%; width: 45%; height: 40%; animation-duration: 10s; animation-delay: -5s; }
+    @keyframes drift { to { transform: translate(18%, -12%) scale(1.25); } }
+    .pixels { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 0.6s; }
+    .full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: rotateY(90deg); transition: transform 0.7s cubic-bezier(.2, .8, .2, 1), opacity 0.2s; }
+    .window.stage-2 .pixels, .window.stage-3 .pixels { opacity: 1; }
+    .window.stage-2 .aura, .window.stage-3 .aura { opacity: 0; }
+    .window.revealed .full { opacity: 1; transform: none; }
+    .window-tag { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.55);
+        color: #fff; font-size: 12px; font-weight: 700; backdrop-filter: blur(6px); }
+    .window.revealed .window-tag { display: none; }
+    .clues { min-width: 0; }
+    .clue { min-height: 30px; font-size: 18px; }
+    .clue:not(:empty) { padding: 10px 14px; margin-bottom: 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
+    .clue s { color: var(--silver); opacity: 0.6; }
+    .tried { color: #ff9a8a; min-height: 28px; font-weight: 600; }
+    .answer { display: none; margin-top: 4px; }
+    .answer.show { display: block; animation: rise-in 0.4s ease both; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+    .answer img { display: none; }
+    .answer .t { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 6px; }
+    #a-genre { font-weight: 700; color: var(--moonglow); }
+    #a-machine { color: var(--silver); }
+    .card .next { margin-top: 16px; margin-right: 6px; padding: 10px 20px; border: 0; border-radius: 999px; background: #ffffff; color: #121018;
+        font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.15s; }
+    .card .next:hover { transform: scale(1.04); }
     .stamp {
-        position: absolute; right: 30px; top: 60px; padding: 4px 14px; border: 4px double currentColor; border-radius: 4px;
-        font-family: var(--type); font-size: 34px; letter-spacing: 3px; transform: rotate(-14deg); opacity: 0; pointer-events: none;
+        position: absolute; left: 34px; top: 74px; padding: 6px 14px; border-radius: 999px; font-size: 15px; font-weight: 800; letter-spacing: 0.06em;
+        color: #fff; opacity: 0; pointer-events: none; z-index: 3;
     }
-    .stamp.on { animation: stamp 0.35s cubic-bezier(.2, 1.6, .4, 1) forwards; }
-    .stamp.ok { color: rgba(40, 110, 70, 0.85); } .stamp.no { color: rgba(170, 40, 35, 0.85); }
-    @keyframes stamp { from { transform: rotate(-14deg) scale(2.2); opacity: 0; } to { transform: rotate(-14deg) scale(1); opacity: 1; } }
+    .stamp.on { animation: pop 0.4s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+    .stamp.ok { background: #1db954; } .stamp.no { background: #e5484d; }
+    @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .summary .t { font-size: 26px; font-weight: 800; }
+    @media (max-width: 700px) {
+        #play { grid-template-columns: 1fr; gap: 18px; }
+        .window { width: 62%; margin: 0 auto; }
+        .stamp { left: 50%; transform: translateX(-50%); }
+    }
     .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 760px; margin: 22px auto 0; }
     .tabs button {
         padding: 12px 8px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; background: transparent;
-        color: var(--moon); font-family: var(--type); font-size: 15px; text-transform: lowercase; cursor: pointer; transition: background 0.15s;
+        color: var(--moon); font: inherit; font-size: 15px; font-weight: 700; text-transform: lowercase; cursor: pointer; transition: background 0.15s, transform 0.15s;
     }
-    .tabs button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+    .tabs button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); transform: scale(1.03); }
     .tabs button:disabled { cursor: default; opacity: 0.35; text-decoration: line-through; }
-    .tabs button.right { opacity: 1; text-decoration: none; border-color: #7fd0a0; color: #bfeccc; }
+    .tabs button.right { opacity: 1; text-decoration: none; border-color: #1db954; background: #1db954; color: #ffffff; }
     .ledger { max-width: 760px; margin: 16px auto 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-family: var(--type); font-size: 14px; color: var(--silver); }
     .ledger b { color: var(--moon); font-weight: normal; }
     .summary { display: none; }
@@ -183,7 +208,7 @@
         <div>
             <span class="label">your turn</span>
             <h2>Judge it by its cover</h2>
-            <p>A catalog card with only the colors of a real cover. Name the genre. Miss, and the card gives you another clue. The machine only ever sees the colors, and gets {{ data.accuracy | round | int }}% right.</p>
+            <p>A real book cover is hidden. First you only see its colors. Guess the genre: every miss opens the cover a little more. The machine only ever sees the colors, and gets {{ data.accuracy | round | int }}% right.</p>
         </div>
         <div class="drawer">
             <button id="m-daily">today's drawer <span id="d-num"></span></button>
@@ -199,8 +224,14 @@
     <div class="card" id="card">
         <div class="card-top"><span id="c-no">card</span><span>shelf &amp; screen catalog</span></div>
         <div id="play">
-            <div class="chips" id="chips"></div>
-            <div class="clue" id="clue1">clue 1 &mdash; the colors above</div>
+            <div class="window" id="window">
+                <div class="aura" id="aura"><i></i><i></i><i></i><i></i><i></i></div>
+                <canvas class="pixels" id="pixels" width="5" height="7"></canvas>
+                <img class="full" id="full" alt="">
+                <span class="window-tag" id="window-tag">only its colors</span>
+            </div>
+            <div class="clues">
+            <div class="clue" id="clue1">clue 1 &mdash; just the colors</div>
             <div class="clue" id="clue2"></div>
             <div class="clue" id="clue3"></div>
             <div class="tried" id="tried"></div>
@@ -212,6 +243,7 @@
                     <button class="next" id="a-next">next card</button>
                 </div>
                 <img id="a-cover" alt="">
+            </div>
             </div>
         </div>
         <div class="summary" id="summary">
@@ -487,7 +519,7 @@
     function stamp(ok) {
         const st = $("stamp");
         st.className = "stamp " + (ok ? "ok" : "no");
-        st.textContent = ok ? "RETURNED" : "OVERDUE";
+        st.textContent = ok ? "RIGHT!" : "NOPE";
         void st.offsetWidth;
         st.classList.add("on");
     }
@@ -505,20 +537,42 @@
         $("answer").classList.remove("show");
         $("stamp").className = "stamp";
         ["clue2", "clue3", "tried"].forEach(function(id) { $(id).textContent = ""; });
-        $("clue1").innerHTML = "clue 1 &mdash; the colors above";
+        $("clue1").innerHTML = "clue 1 &mdash; just the colors";
+        windowStage(1);
         tabs.forEach(function(b) { b.disabled = false; b.classList.remove("right"); });
         $("c-no").textContent = mode === "daily" ? "drawer no. " + daily.number + " / card " + card : "open stacks / card " + card;
         ledger();
         const load = mode === "daily" ? Promise.resolve(daily.books[card - 1]) : fetch("/api/guess/next").then(function(r) { return r.json(); });
         load.then(function(b) {
             book = b;
-            $("chips").innerHTML = "";
-            b.palette.forEach(function(c, i) { const chip = document.createElement("i"); chip.style.background = c; chip.style.animationDelay = (i * 0.07) + "s"; $("chips").appendChild(chip); });
+            // clue 1 is only the colors, floating like a cloud: the same thing the machine sees
+            const blobs = $("aura").children;
+            for (let i = 0; i < blobs.length; i++) blobs[i].style.background = b.palette[i % b.palette.length];
+            // the real cover waits, hidden, for clues 2 and 3
+            coverImage = new Image();
+            coverImage.onload = function() { if (book === b && clue > 1) pixelate(clue); };
+            coverImage.src = "/api/cover/" + b.id;
             busy = false;
         }).catch(function() { $("world").textContent = "the drawer is stuck. try reloading."; });
     }
 
+    // the window onto the cover: colors only, then big pixels, then smaller pixels, then the cover itself
+    let coverImage = null;
+    function windowStage(n) {
+        $("window").className = "window stage-" + n;
+        $("window-tag").textContent = ["", "only its colors", "a little closer", "almost there"][n] || "";
+        $("full").removeAttribute("src");
+    }
+    function pixelate(n) {
+        const canvas = $("pixels"), size = n === 2 ? [5, 7] : [11, 16];
+        canvas.width = size[0]; canvas.height = size[1];
+        try { canvas.getContext("2d").drawImage(coverImage, 0, 0, size[0], size[1]); } catch (e) {}
+    }
+
     function reveal(res) {
+        $("full").onerror = function() { $("window").classList.remove("revealed"); };
+        $("full").src = "/api/cover/" + book.id;
+        $("window").classList.add("revealed");
         tabs.forEach(function(b) { b.disabled = true; if (b.dataset.genre === res.genre) b.classList.add("right"); });
         stamp(res.correct);
         you += res.points; if (res.computer_correct) bot++;
@@ -547,6 +601,8 @@
                     $("tried").textContent = "not " + btn.textContent.toLowerCase() + ".";
                     $("clue" + clue).innerHTML = "<s>" + $("clue" + clue).innerHTML + "</s>";
                     clue++;
+                    windowStage(clue);
+                    if (coverImage && coverImage.complete && coverImage.naturalWidth) pixelate(clue);
                     type($("clue" + clue), "clue " + clue + " — " + res.next_clue);
                     return;
                 }

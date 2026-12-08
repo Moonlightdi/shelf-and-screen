@@ -2,6 +2,12 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 2.9 · A new daily game, faster languages · December 9, 2026
+
+- **The daily game, redone:** a real cover is hidden in a window. First you see only its colors, floating like a cloud (exactly what the machine sees, so the study stays fair: only first guesses count). Every miss opens the cover more: big pixels, then smaller ones, and at the end the cover turns around and shows itself.
+
+- A page in another language now opens as soon as the words **on the screen** are translated (about a quarter of the page); the rest is translated quietly while you read. The page never waits longer than 2.5 seconds.
+
 ## 2.8 · A study you can read, new books to read, a cat with a lot to say · December 9, 2026
 
 - **The study is now a story** (`/research`): the short answer first, in big letters; then a wall of 64 real covers from the study, all mixed up, where you tap a cover to see its genre (can you find the horror?); then every genre as a card with real covers and one plain sentence. All the numbers, charts and the confusion table are still there under "see all the numbers". "What I learned" and the method are unchanged.
