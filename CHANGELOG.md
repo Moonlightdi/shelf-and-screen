@@ -2,6 +2,11 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 3.1 · 500 emoji books · December 9, 2026
+
+- 310 more books in the emoji game, 500 in all: Greek plays and Japanese novels, picture books (The Gruffalo, Goodnight Moon), Roald Dahl, Dr. Seuss, Dog Man, all seven Harry Potter books, manga (One Piece, Naruto), today's favorites (A Court of Thorns and Roses, The Midnight Library) and true stories (Sapiens, A Brief History of Time).
+- A book you've answered never comes back, the five of the day included. When you've guessed them all, the game says so instead of starting over.
+
 ## 3.0.1 · Short reads fixed · December 9, 2026
 
 - The short reads shelf could break when Project Gutenberg's catalog had a row with missing fields. Now every value is checked, broken rows are skipped, and a half-downloaded catalog is thrown away and downloaded again.

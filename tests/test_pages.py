@@ -334,6 +334,8 @@ def test_emoji_endless_mode(client, monkeypatch):
     seen = list(range(len(puzzles.BOOKS) - 1))
     one = client.get("/api/emoji/next?seen=" + ",".join(map(str, seen))).get_json()
     assert one["index"] == len(puzzles.BOOKS) - 1 and one["left"] == 0 and len(one["options"]) == 6
+    everything = ",".join(map(str, range(len(puzzles.BOOKS))))
+    assert client.get("/api/emoji/next?seen=" + everything).get_json()["done"] is True
     right = puzzles.BOOKS[one["index"]][0]
     win = client.post("/api/emoji/guess", json={"index": one["index"], "tries": 0, "title": right}).get_json()
     assert win["right"] and win["points"] == 3
