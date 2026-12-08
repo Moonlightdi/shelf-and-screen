@@ -127,8 +127,14 @@
     .window { position: relative; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: #1a1830; perspective: 900px;
         box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5); }
     /* clue 1: the five main colors of the cover as soft bands, slowly breathing */
-    .aura { position: absolute; inset: -8%; filter: blur(9px) saturate(1.15); animation: breathe 7s ease-in-out infinite alternate; transition: opacity 0.6s; }
-    @keyframes breathe { to { transform: scale(1.06) rotate(2deg); } }
+    .aura { position: absolute; inset: -6%; filter: saturate(1.2) contrast(1.08); animation: breathe 7s ease-in-out infinite alternate; transition: opacity 0.6s; }
+    @keyframes breathe { to { transform: scale(1.05) rotate(1.5deg); } }
+    .aura::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.18) 50%, transparent 65%);
+        background-size: 250% 100%; animation: shine 4s ease-in-out infinite; }
+    @keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+    .color-names { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px; }
+    .color-names span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); font-size: 13px; color: var(--silver); }
+    .color-names i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
     .aura i { display: none; }
     .pixels { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 0.6s; }
     .full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: rotateY(90deg); transition: transform 0.7s cubic-bezier(.2, .8, .2, 1), opacity 0.2s; }
@@ -228,6 +234,7 @@
             </div>
             <div class="clues">
             <div class="clue" id="clue1">clue 1 &mdash; just the colors</div>
+            <div class="color-names" id="color-names"></div>
             <div class="clue" id="clue2"></div>
             <div class="clue" id="clue3"></div>
             <div class="tried" id="tried"></div>
@@ -547,6 +554,14 @@
             let at = 0;
             const stops = p.map(function(c, i) { const from = at; at += widths[i] || 10; return c + " " + from + "% " + Math.min(at, 100) + "%"; });
             $("aura").style.background = "linear-gradient(165deg, " + stops.join(", ") + ")";
+            // and the same colors in words, for people who see some colors differently
+            $("color-names").innerHTML = "";
+            const shown = {};
+            (b.names || []).forEach(function(name, i) {
+                if (shown[name]) return; shown[name] = true;
+                const tag = document.createElement("span"), dot = document.createElement("i");
+                dot.style.background = p[i]; tag.appendChild(dot); tag.appendChild(document.createTextNode(name)); $("color-names").appendChild(tag);
+            });
             // the real cover waits, hidden, for clues 2 and 3
             coverImage = new Image();
             coverImage.onload = function() { if (book === b && clue > 1) pixelate(clue); };

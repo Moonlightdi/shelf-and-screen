@@ -806,7 +806,7 @@ def guess_next():
     if not rows:
         return jsonify({"error": "no covers yet"}), 404
     row = random.choice(rows)
-    return jsonify({"id": row["cover_id"], "palette": row["palette"].split()})
+    return jsonify({"id": row["cover_id"], "palette": row["palette"].split(), "names": [color_name(c) for c in row["palette"].split()]})
 
 
 def clue_text(row, n):
@@ -872,7 +872,8 @@ def daily_books():
     return jsonify({
         "number": number,
         "today": today_number,
-        "books": [{"id": row["cover_id"], "palette": row["palette"].split()} for row in picks],
+        "books": [{"id": row["cover_id"], "palette": row["palette"].split(), "names": [color_name(c) for c in row["palette"].split()]}
+                  for row in picks],
     })
 
 
