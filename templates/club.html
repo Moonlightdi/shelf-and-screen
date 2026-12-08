@@ -1,0 +1,131 @@
+{% extends "layout.html" %}
+
+{% block title %}{% if club %}{{ club.name }} · book club{% else %}Book clubs{% endif %} · Shelf & Screen{% endblock %}
+{% block description %}A book club for a class or a library: everyone reads one book, and the group sees how far it got together. No names, no accounts.{% endblock %}
+
+{% block head %}
+<style>
+    .club { max-width: 860px; margin: 0 auto; }
+    .club-card { position: relative; padding: 28px 32px 24px 84px; color: #2b2118; transform: rotate(-0.4deg);
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 31px, #d9cdb0 31px 32px);
+        font-family: var(--type); line-height: 32px; border-radius: 3px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4); }
+    .club-card::before { content: ""; position: absolute; left: 62px; top: 0; bottom: 0; border-left: 2px solid rgba(186, 72, 72, 0.45); }
+    .club-card .club-top { display: flex; justify-content: space-between; font-size: 13px; color: #8a2b22; letter-spacing: 1px; text-transform: uppercase; }
+    .club-card h1 { font-family: var(--serif); color: #2b2118; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 10px 0 6px; }
+    .club-card .reading { font-size: 17px; }
+    .club-card .code { display: inline-block; margin-top: 12px; padding: 2px 12px; border: 2px dashed #8a2b22; color: #8a2b22; font-size: 22px; letter-spacing: 4px; }
+    .club-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 6px; }
+    .club-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 10px; }
+    .club-stats div { padding: 18px 20px; }
+    .club-stats b { display: block; font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--moon); }
+    .club-stats span { font-size: 14px; color: var(--silver); }
+    .shelf-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: end; height: 170px; padding: 20px 20px 0; }
+    .shelf-steps div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+    .shelf-steps i { width: 100%; max-width: 70px; border-radius: 6px 6px 0 0; background: var(--paper); min-height: 4px; }
+    .shelf-steps b { font-family: var(--serif); font-size: 22px; color: var(--moon); margin-bottom: 6px; }
+    .steps-labels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 10px 20px 18px; border-top: 1px solid var(--line);
+        font-family: var(--type); font-size: 12px; color: var(--silver); text-align: center; }
+    .club-notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .club-notes p { margin: 0; padding: 16px 18px; color: #2b2118; font-family: var(--serif); font-size: 17px; line-height: 1.5;
+        background: #f4ecd8; border-radius: 2px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
+    .club-notes small { display: block; font-family: var(--type); font-size: 12px; color: #9a8a72; margin-top: 6px; }
+    .club-door { max-width: 520px; margin: 0 auto; text-align: center; }
+    .club-door form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+    .club-door input { font: inherit; font-family: var(--type); letter-spacing: 4px; text-transform: uppercase; text-align: center; width: 200px;
+        color: var(--moon); background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .club-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; text-align: left; }
+    .club-how div { padding: 18px 20px; }
+    .club-how b { display: block; color: var(--moon); margin-bottom: 4px; }
+    .club-how span { font-size: 14px; }
+    .club-status { color: var(--paper); font-family: var(--type); font-size: 14px; min-height: 20px; }
+    @media (max-width: 760px) {
+        .club-stats, .club-notes, .club-how { grid-template-columns: 1fr 1fr; }
+        .club-card { padding: 24px 20px 22px 44px; } .club-card::before { left: 26px; }
+    }
+    @media (max-width: 460px) { .club-notes, .club-how { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block main %}
+{% if club %}
+<section class="section club">
+    <div class="club-card rise">
+        <div class="club-top"><span>book club</span><span>shelf &amp; screen</span></div>
+        <h1>{{ club.name }}</h1>
+        <div class="reading">reading <b>{{ club.title }}</b></div>
+        <div class="code">{{ club.code }}</div>
+    </div>
+    <div class="club-actions">
+        <a class="btn primary" id="club-read" href="/read/{{ club.work_id }}?club={{ club.code }}">start reading with the club</a>
+        <button class="btn" id="club-copy" type="button">copy the invitation</button>
+    </div>
+    <p class="club-status" id="club-status"></p>
+
+    <section class="section">
+        <span class="label">the club so far</span>
+        <h2>Reading together, without names</h2>
+        <div class="club-stats">
+            <div class="panel"><b>{{ members }}</b><span>{{ "reader" if members == 1 else "readers" }} joined</span></div>
+            <div class="panel"><b>{{ active }}</b><span>read this week</span></div>
+            <div class="panel"><b>{{ finished }}</b><span>finished the book</span></div>
+            <div class="panel"><b>{{ note_count }}</b><span>notes in the margins</span></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <span class="label">how far everyone got</span>
+        {% set biggest = [steps | max, 1] | max %}
+        <div class="panel" style="padding: 0;">
+            <div class="shelf-steps">
+                {% for n in steps %}<div><b>{{ n }}</b><i style="height: {{ (n / biggest * 100) | round }}%"></i></div>{% endfor %}
+            </div>
+            <div class="steps-labels"><span>just started</span><span>a quarter</span><span>halfway</span><span>almost there</span><span>finished</span></div>
+        </div>
+        {% if letters %}<p class="note">{{ letters }} {{ "letter was" if letters == 1 else "letters were" }} left on the last page since the club began.</p>{% endif %}
+    </section>
+
+    <section class="section">
+        <span class="label">from the margins</span>
+        <h2>What the club wrote</h2>
+        {% if notes %}
+            <div class="club-notes">
+                {% for n in notes %}<p>“{{ n.text }}”<small><a href="/read/{{ club.work_id }}?p={{ n.paragraph }}" style="color: inherit;">see it in the book</a></small></p>{% endfor %}
+            </div>
+        {% else %}
+            <p class="note">No notes yet. While you read, tap the little circle next to a paragraph to leave one for the club.</p>
+        {% endif %}
+    </section>
+</section>
+{% else %}
+<section class="section club-door">
+    <span class="label">for classes and libraries</span>
+    <h1>Book clubs</h1>
+    {% if missing %}<p class="club-status">There is no club with the code {{ missing }}. Check the letters and try again.</p>{% endif %}
+    <p class="note">Everyone reads the same book on their own phone. The club page shows how far the group got and what people wrote in the margins. Nobody's name is ever collected.</p>
+    <form method="post" action="/club">
+        <input name="code" maxlength="8" placeholder="CLUB CODE" aria-label="club code" autocomplete="off" required>
+        <button class="btn primary" type="submit">join the club</button>
+    </form>
+    <div class="club-how">
+        <div class="panel"><b>1. Start a club</b><span>Open any free book and press "start a book club". You get a six-letter code.</span></div>
+        <div class="panel"><b>2. Share the code</b><span>Write it on the board, or send the link. Readers join with one tap, no sign-up.</span></div>
+        <div class="panel"><b>3. Read together</b><span>The club page shows progress and margin notes. Good for a class, a library or friends.</span></div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if club %}
+<script>
+(function() {
+    const code = {{ club.code | tojson }}, work = {{ club.work_id | tojson }};
+    try { localStorage.setItem("club:" + work, code); } catch (e) {}
+    document.getElementById("club-copy").addEventListener("click", function() {
+        const text = "Join our book club \"" + {{ club.name | tojson }} + "\": we're reading " + {{ club.title | tojson }} + ". Code " + code + " · " + location.origin + "/club/" + code;
+        navigator.clipboard.writeText(text).then(function() { document.getElementById("club-status").textContent = "Copied. Paste it into your class chat."; }).catch(function() {});
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

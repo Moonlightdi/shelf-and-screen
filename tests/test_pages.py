@@ -176,3 +176,14 @@ def test_reading_together_shows_each_others_page(client):
     assert friends[0]["name"] == "Diana" and friends[0]["page"] == 12
     # a group reads one book
     assert client.post(f"/api/together/{code}", json={"work_id": "OL2W", "page": 1}).status_code == 409
+
+
+def test_book_club_counts_readers_without_names(client):
+    code = client.post("/api/club", json={"work_id": "OL1W", "title": "Dracula", "name": "9B Literature"}).get_json()["code"]
+    for reader, page in (("a", 10), ("b", 80), ("c", 40)):
+        client.set_cookie("reader", reader)
+        client.post(f"/api/club/{code}", json={"page": page, "total": 80})
+    page = client.get(f"/club/{code.lower()}").data.decode()
+    assert "9B Literature" in page and "Dracula" in page
+    assert client.get("/club/NOPE00").status_code == 404
+
