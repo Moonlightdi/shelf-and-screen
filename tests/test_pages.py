@@ -338,3 +338,18 @@ def test_emoji_endless_mode(client, monkeypatch):
     win = client.post("/api/emoji/guess", json={"index": one["index"], "tries": 0, "title": right}).get_json()
     assert win["right"] and win["points"] == 3
     assert client.post("/api/emoji/guess", json={"index": 99999, "title": "x"}).status_code == 400
+
+
+def test_catalog_survives_broken_rows(tmp_path, monkeypatch):
+    import gutenberg
+    f = tmp_path / "pg_catalog.csv"
+    f.write_text('Text#,Type,Issued,Title,Language,Authors\n'
+                 '7256,Text,2005-01-01,The Gift of the Magi,en,"Henry, O., 1862-1910"\n'
+                 '9999,Text,2005-01-01\n'
+                 ',Text,2005-01-01,No Number,en,Someone\n'
+                 '123,Text,2005-01-01,Broken Language,,Somebody\n', encoding="utf-8")
+    monkeypatch.setattr(gutenberg, "CATALOG_FILE", str(f))
+    gutenberg.catalog.clear()
+    found = gutenberg.find_free_book("The Gift of the Magi", "O. Henry")
+    assert found and found["id"] == 7256
+    gutenberg.catalog.clear()
