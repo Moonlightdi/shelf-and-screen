@@ -213,3 +213,12 @@ def test_colors_have_names_in_words():
 def test_access_page_opens(client):
     page = client.get("/access")
     assert page.status_code == 200 and b"High contrast" in page.data
+
+
+def test_the_library_cat_comes_with_every_page(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "/static/cat.js" in page
+    cat = client.get("/static/cat.js").get_data(as_text=True)
+    assert "cat-hidden" in cat and "tipsToday < 4" in cat
+    access = client.get("/access").get_data(as_text=True)
+    assert 'id="cat-switch"' in access
