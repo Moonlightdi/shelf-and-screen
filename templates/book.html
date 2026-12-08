@@ -17,6 +17,19 @@
 
 {% block head %}
 <style>
+    .feel-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .feel-row button { position: relative; overflow: hidden; min-width: 120px; padding: 12px 16px 10px; text-align: left; border-radius: 10px;
+        border: 1px solid var(--line); background: none; color: var(--moon); font: inherit; cursor: pointer; }
+    .feel-row button b { position: relative; display: block; font-weight: 700; }
+    .feel-row button small { position: relative; font-family: var(--type); font-size: 12px; color: var(--silver); }
+    .feel-row button i { position: absolute; left: 0; bottom: 0; top: 0; background: rgba(244, 236, 216, 0.1); transition: width 0.6s var(--ease); }
+    .feel-row button.mine { border-color: var(--paper); }
+    .feel-row button.mine b::after { content: " ✓"; }
+    .gift-modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5, 6, 20, 0.7); }
+    .gift-form { width: min(480px, 100%); padding: 26px; display: grid; gap: 10px; background: #12153a; }
+    .gift-form h3 { margin: 0; }
+    .gift-form textarea, .gift-form input { font: inherit; color: var(--moon); background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .gift-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .twins { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     .twin-strip { display: flex; height: 5px; margin-top: 10px; border-radius: 3px; overflow: hidden; }
     .twin-strip i { flex: 1; }
@@ -186,6 +199,7 @@
                 <button class="btn" id="listen-btn">♪ hear its melody</button>
             {% endif %}
             <button class="btn" id="share-btn">share this vibe</button>
+            <button class="btn" id="gift-btn" type="button">give it to someone</button>
         </div>
         <div id="listen-slot" data-work="{{ work_id }}"></div>
 
@@ -206,6 +220,32 @@
         </div>
     </div>
 </section>
+
+<section class="section feel" id="feel">
+    <div class="section-head">
+        <div>
+            <span class="label">after the last page</span>
+            <h2>How did it make you feel?</h2>
+        </div>
+        <p class="note" id="feel-note">Pick one word. You'll see how other readers felt.</p>
+    </div>
+    <div class="feel-row" id="feel-row"></div>
+</section>
+
+<div class="gift-modal" id="gift-modal" hidden>
+    <form class="gift-form panel" id="gift-form">
+        <span class="label">a gift with a dedication</span>
+        <h3>Write on the first page</h3>
+        <p class="note">Like writing in a book you give to someone. They will see your words before the first page.</p>
+        <textarea id="gift-words" maxlength="300" rows="4" placeholder="For Anya, who reads past midnight too…" required></textarea>
+        <input id="gift-from" maxlength="40" placeholder="from… (your name, or leave it empty)">
+        <div class="gift-row">
+            <button class="btn primary" type="submit">make the gift link</button>
+            <button class="btn" type="button" id="gift-close">close</button>
+        </div>
+        <p class="note" id="gift-status"></p>
+    </form>
+</div>
 
 {% if twins %}
     <section class="section">
@@ -276,6 +316,51 @@
 <script>
 (function() {
     const thisBook = {{ {"id": work_id, "title": title, "cover": cover, "palette": palette, "mood": mood.name if mood else ""} | tojson }};
+
+    // ---------- how did it make you feel ----------
+    (function() {
+        const row = document.getElementById("feel-row"), note = document.getElementById("feel-note");
+        function draw(d) {
+            row.innerHTML = "";
+            d.feelings.forEach(function(f) {
+                const n = d.counts[f] || 0, b = document.createElement("button");
+                b.type = "button"; if (d.mine === f) b.className = "mine";
+                const bar = document.createElement("i"); bar.style.width = (d.total ? Math.round(n / d.total * 100) : 0) + "%";
+                const word = document.createElement("b"); word.textContent = f;
+                const small = document.createElement("small"); small.textContent = d.mine ? (d.total ? Math.round(n / d.total * 100) : 0) + "%" : "";
+                b.appendChild(bar); b.appendChild(word); b.appendChild(small);
+                b.addEventListener("click", function() {
+                    fetch("/api/feeling/" + encodeURIComponent(thisBook.id), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({feeling: f})})
+                        .then(function(r) { return r.json(); }).then(draw);
+                });
+                row.appendChild(b);
+            });
+            note.textContent = d.mine ? (d.total === 1 ? "You are the first to say how it felt." : d.total + " readers said how it made them feel.") : "Pick one word. You'll see how other readers felt.";
+        }
+        fetch("/api/feeling/" + encodeURIComponent(thisBook.id)).then(function(r) { return r.json(); }).then(draw).catch(function() {});
+    })();
+
+    // ---------- give it to someone ----------
+    (function() {
+        const modal = document.getElementById("gift-modal"), status = document.getElementById("gift-status");
+        document.getElementById("gift-btn").addEventListener("click", function() { modal.hidden = false; document.getElementById("gift-words").focus(); });
+        document.getElementById("gift-close").addEventListener("click", function() { modal.hidden = true; });
+        modal.addEventListener("click", function(e) { if (e.target === modal) modal.hidden = true; });
+        document.getElementById("gift-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            fetch("/api/gift", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({
+                work_id: thisBook.id, title: thisBook.title,
+                dedication: document.getElementById("gift-words").value, sender: document.getElementById("gift-from").value
+            })}).then(function(r) { return r.json(); }).then(function(d) {
+                if (!d.link) { status.textContent = d.error || "Something went wrong."; return; }
+                const link = location.origin + d.link;
+                status.innerHTML = "";
+                const a = document.createElement("a"); a.href = link; a.textContent = link; a.target = "_blank";
+                status.appendChild(document.createTextNode("Your gift is ready. Send this link: ")); status.appendChild(a);
+                if (navigator.clipboard) navigator.clipboard.writeText(link).then(function() { status.appendChild(document.createTextNode(" (copied)")); }).catch(function() {});
+            });
+        });
+    })();
     const cardInfo = {{ {"line": vibe_lines.get(mood.name, "") if mood else "", "films": films[:3] | map(attribute="title") | list} | tojson }};
 
     // Save this book to "my shelf" (kept in this browser)

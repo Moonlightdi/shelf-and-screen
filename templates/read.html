@@ -208,6 +208,41 @@
     .book-map form { display: flex; align-items: center; gap: 6px; margin: 0; }
     .book-map .left { white-space: nowrap; }
 
+    /* reading tools: listen, sleep timer, easy reading */
+    .reader p.speaking { background: rgba(244, 236, 216, 0.12); box-shadow: 0 0 0 8px rgba(244, 236, 216, 0.12); border-radius: 6px; }
+    .tool-group button[aria-pressed="true"] { background: var(--paper, #f4ecd8); color: #2b2118; }
+    .reader-wrap.easy .reader { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; letter-spacing: 0.02em; word-spacing: 0.12em; line-height: 2; }
+    .ruler { position: fixed; left: 0; right: 0; height: 2.2em; z-index: 60; pointer-events: none; display: none;
+        background: rgba(244, 236, 216, 0.06); box-shadow: 0 0 0 100vmax rgba(5, 6, 20, 0.35); border-top: 1px solid rgba(244, 236, 216, 0.25); border-bottom: 1px solid rgba(244, 236, 216, 0.25); }
+    .ruler.on { display: block; }
+    .sleep-shade { position: fixed; inset: 0; z-index: 85; pointer-events: none; background: #000; opacity: 0; transition: opacity 60s linear; }
+    .sleep-note { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 86; padding: 10px 16px; border-radius: 10px;
+        background: var(--paper, #f4ecd8); color: #2b2118; font-family: var(--type); font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+
+    /* the last page: letters between strangers who finished the same book */
+    .last-page { margin: 40px 0 10px; padding: clamp(22px, 4vw, 36px); border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
+    .last-page h2 { margin: 4px 0 22px; }
+    .letter { position: relative; margin: 0 0 26px; padding: 26px 28px 22px 34px; transform: rotate(-0.5deg);
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 31px, #d9cdb0 31px 32px); color: #2b2118;
+        font-family: var(--type); line-height: 32px; border-radius: 3px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+    .letter::before { content: ""; position: absolute; top: -10px; right: 30px; width: 54px; height: 20px; background: rgba(255, 207, 107, 0.5); transform: rotate(4deg); }
+    .letter-top { display: block; font-size: 13px; color: #8a2b22; letter-spacing: 1px; text-transform: uppercase; }
+    .letter-text { margin: 6px 0 4px; font-size: 18px; white-space: pre-wrap; }
+    .letter-from { display: block; text-align: right; color: #6b5a48; font-size: 14px; }
+    .letter .linkish { position: absolute; left: 34px; bottom: 6px; font-size: 12px; color: #9a8a72; }
+    .linkish { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; color: var(--silver); }
+    .letter-form label { display: block; font-weight: 700; color: var(--moon); margin-bottom: 10px; }
+    .letter-form textarea, .letter-form input { width: 100%; box-sizing: border-box; font: inherit; color: var(--moon); background: var(--glass);
+        border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .letter-form textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+    .letter-row { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .letter-row input { flex: 1; min-width: 180px; }
+    .letter-count { font-family: var(--type); font-size: 13px; color: var(--silver); min-width: 30px; text-align: right; }
+    .letter-status { min-height: 20px; margin: 10px 0 0; }
+    /* a note someone linked to: it glows for a moment */
+    .reader p.focus { animation: focus 2.6s ease-out 1; border-radius: 6px; }
+    @keyframes focus { 0%, 40% { background: rgba(244, 236, 216, 0.16); box-shadow: 0 0 0 8px rgba(244, 236, 216, 0.16); } 100% { background: transparent; box-shadow: 0 0 0 8px transparent; } }
+
     /* share a line: select words in the book, get a library card with the quote */
     .quote-btn { position: fixed; z-index: 75; transform: translate(-50%, -100%); padding: 8px 14px; border: 0; border-radius: 10px;
         background: var(--paper, #f4ecd8); color: #2b2118; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
@@ -292,6 +327,11 @@
                     <button type="button" id="smaller" title="smaller text">A−</button>
                     <button type="button" id="bigger" title="bigger text">A+</button>
                 </div>
+                <div class="tool-group">
+                    <button type="button" id="listen" title="read this page aloud" aria-pressed="false">listen</button>
+                    <button type="button" id="sleep" title="dim the page and keep your place after 20 minutes" aria-pressed="false">sleep</button>
+                    <button type="button" id="easy" title="easier to read: clearer letters and a reading ruler" aria-pressed="false">easy</button>
+                </div>
             </div>
         </div>
 
@@ -344,6 +384,32 @@
                 {% endif %}
             {% endfor %}
         </article>
+
+        {% if page == total %}
+        <section class="last-page" id="last-page">
+            <span class="label">the last page</span>
+            <h2>You finished {{ info.title }}</h2>
+
+            <div class="letter" id="letter-in" hidden>
+                <span class="letter-top">a letter from the last reader who finished it</span>
+                <p class="letter-text" id="letter-text"></p>
+                <span class="letter-from" id="letter-from"></span>
+                <button class="linkish" id="letter-report" type="button">this letter is unkind</button>
+            </div>
+            <p class="note letter-first" id="letter-first" hidden>Nobody has left a letter here yet. You are the first to finish this book at the night library.</p>
+
+            <form class="letter-form" id="letter-form">
+                <label for="letter-write">Leave a letter for the next person who finishes it</label>
+                <textarea id="letter-write" maxlength="280" rows="4" placeholder="What stayed with you? What would you tell someone who just closed this book?"></textarea>
+                <div class="letter-row">
+                    <input id="letter-place" maxlength="40" placeholder="from… (a city, or leave it empty)" autocomplete="off">
+                    <span class="letter-count" id="letter-count">280</span>
+                    <button class="btn primary" type="submit">leave the letter</button>
+                </div>
+                <p class="note letter-status" id="letter-status"></p>
+            </form>
+        </section>
+        {% endif %}
 
         <button class="quote-btn" id="quote-btn" type="button" hidden>share this line</button>
         <div class="quote-modal" id="quote-modal" hidden>
@@ -684,6 +750,131 @@
             paragraphs.forEach(drawMark);
         })
         .catch(function() {});
+})();
+
+// ---------- a note someone linked to ----------
+(function() {
+    const focus = {{ focus | tojson if focus is not none else "null" }};
+    if (focus === null) return;
+    const p = document.querySelector('#reader p[data-i="' + focus + '"]');
+    if (p) setTimeout(function() { p.scrollIntoView({block: "center"}); p.classList.add("focus"); }, 300);
+})();
+
+// ---------- the last page: a letter for the next reader ----------
+(function() {
+    const box = document.getElementById("last-page");
+    if (!box) return;
+    const workId = {{ work_id | tojson }}, $ = function(id) { return document.getElementById(id); };
+    let letterId = null;
+    fetch("/api/letter/" + encodeURIComponent(workId)).then(function(r) { return r.json(); }).then(function(d) {
+        if (d.letter) {
+            letterId = d.letter.id;
+            $("letter-text").textContent = d.letter.text;
+            $("letter-from").textContent = "— " + (d.letter.place ? "someone from " + d.letter.place : "a stranger") + ", " + d.letter.ago;
+            $("letter-in").hidden = false;
+        } else {
+            $("letter-first").hidden = false;
+        }
+        if (d.mine) { $("letter-write").value = d.mine; $("letter-status").textContent = "Your letter is waiting for the next reader. You can rewrite it."; count(); }
+    }).catch(function() {});
+    function count() { $("letter-count").textContent = 280 - $("letter-write").value.length; }
+    $("letter-write").addEventListener("input", count);
+    $("letter-report").addEventListener("click", function() {
+        if (!letterId) return;
+        fetch("/api/letter/report/" + letterId, {method: "POST"}).finally(function() {
+            $("letter-in").hidden = true; $("letter-status").textContent = "Thank you. The librarian will look at it.";
+        });
+    });
+    $("letter-form").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const text = $("letter-write").value.trim();
+        if (text.length < 2) { $("letter-status").textContent = "Write a few words first."; return; }
+        fetch("/api/letter/" + encodeURIComponent(workId), {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({text: text, place: $("letter-place").value.trim()})
+        }).then(function(r) { return r.json(); }).then(function(d) {
+            $("letter-status").textContent = d.saved ? "Folded and left on the last page. The next reader who finishes this book will find it." : (d.error || "Something went wrong.");
+        }).catch(function() { $("letter-status").textContent = "The library didn't answer. Try again in a minute."; });
+    });
+})();
+
+// ---------- listen, sleep, easy ----------
+(function() {
+    const $ = function(id) { return document.getElementById(id); };
+    const wrap = $("reader-wrap");
+    function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+    // read the page aloud with the voice built into the phone or computer, paragraph by paragraph
+    const listen = $("listen");
+    if (!("speechSynthesis" in window)) listen.hidden = true;
+    let speaking = false;
+    function stopVoice() {
+        speaking = false; speechSynthesis.cancel(); listen.setAttribute("aria-pressed", "false"); listen.textContent = "listen";
+        document.querySelectorAll("#reader p.speaking").forEach(function(p) { p.classList.remove("speaking"); });
+    }
+    function speakFrom(paragraphs, i) {
+        if (!speaking) return;
+        document.querySelectorAll("#reader p.speaking").forEach(function(p) { p.classList.remove("speaking"); });
+        if (i >= paragraphs.length) {
+            const next = document.querySelector('.reader-nav a[href^="?page="]:last-child');
+            stopVoice();
+            if (next && next.textContent.indexOf("next") !== -1) { store("listen-on", "1"); location.href = next.href; }
+            return;
+        }
+        const p = paragraphs[i];
+        p.classList.add("speaking"); p.scrollIntoView({block: "center", behavior: "smooth"});
+        const u = new SpeechSynthesisUtterance(p.textContent);
+        u.lang = "en-GB"; u.rate = 0.95;
+        u.onend = function() { speakFrom(paragraphs, i + 1); };
+        speechSynthesis.speak(u);
+    }
+    function startVoice() {
+        speaking = true; listen.setAttribute("aria-pressed", "true"); listen.textContent = "stop";
+        speakFrom(Array.from(document.querySelectorAll("#reader p")), 0);
+    }
+    listen.addEventListener("click", function() { speaking ? stopVoice() : startVoice(); });
+    addEventListener("pagehide", function() { if (speaking) speechSynthesis.cancel(); });
+    if (read("listen-on") === "1") { store("listen-on", "0"); setTimeout(startVoice, 600); }   // carry on to the next page
+
+    // sleep timer: after 20 minutes the page slowly goes dark, the voice stops, and your place is kept
+    const sleep = $("sleep");
+    let sleepTimer = null, shade = null, note = null;
+    function cancelSleep() {
+        clearTimeout(sleepTimer); sleepTimer = null; sleep.setAttribute("aria-pressed", "false"); sleep.textContent = "sleep";
+        if (shade) { shade.remove(); shade = null; } if (note) { note.remove(); note = null; }
+    }
+    sleep.addEventListener("click", function() {
+        if (sleepTimer) { cancelSleep(); return; }
+        sleep.setAttribute("aria-pressed", "true"); sleep.textContent = "20 min";
+        note = document.createElement("div"); note.className = "sleep-note"; note.textContent = "Good night. The page will dim in 20 minutes and keep your place.";
+        document.body.appendChild(note); setTimeout(function() { if (note) { note.remove(); note = null; } }, 3500);
+        sleepTimer = setTimeout(function() {
+            if (speaking) stopVoice();
+            shade = document.createElement("div"); shade.className = "sleep-shade"; document.body.appendChild(shade);
+            requestAnimationFrame(function() { shade.style.opacity = "0.92"; });
+            sleep.textContent = "sleep";
+            ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(n) { addEventListener(n, cancelSleep, {once: true}); });
+        }, 20 * 60 * 1000);
+    });
+
+    // easy reading: clearer letters with more space, and a ruler that follows the line you read
+    const easy = $("easy");
+    let ruler = null;
+    function setEasy(on) {
+        wrap.classList.toggle("easy", on); easy.setAttribute("aria-pressed", on ? "true" : "false"); store("easy-reading", on ? "1" : "0");
+        if (on && !ruler) {
+            const link = document.createElement("link");
+            link.rel = "stylesheet"; link.href = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap";
+            document.head.appendChild(link);
+            ruler = document.createElement("div"); ruler.className = "ruler"; document.body.appendChild(ruler);
+            addEventListener("pointermove", function(e) { if (ruler.classList.contains("on")) ruler.style.top = (e.clientY - ruler.offsetHeight / 2) + "px"; }, {passive: true});
+            ruler.style.top = "45vh";
+        }
+        if (ruler) ruler.classList.toggle("on", on);
+    }
+    easy.addEventListener("click", function() { setEasy(!wrap.classList.contains("easy")); });
+    if (read("easy-reading") === "1") setEasy(true);
 })();
 
 // ---------- reading time ----------

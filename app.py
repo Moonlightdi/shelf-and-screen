@@ -13,7 +13,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, jsonify, redirect, render_template, request, url_for, Response, send_from_directory
+from flask import Flask, abort, jsonify, redirect, render_template, request, url_for, Response, send_from_directory
 import requests
 
 from gutenberg import chapters, find_free_book, load_pages
@@ -368,6 +368,39 @@ def notes_db():
         )
     """)
     db.execute("CREATE INDEX IF NOT EXISTS events_by_day ON events (day, kind)")
+    # how a book made readers feel: one feeling per reader per book
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS feelings (
+            work_id TEXT NOT NULL, visitor TEXT NOT NULL, feeling TEXT NOT NULL,
+            PRIMARY KEY (work_id, visitor)
+        )
+    """)
+    # books given as gifts, with a dedication on the first page
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS gifts (
+            code TEXT PRIMARY KEY, work_id TEXT NOT NULL, title TEXT NOT NULL,
+            dedication TEXT NOT NULL, sender TEXT, created TEXT NOT NULL
+        )
+    """)
+    # the little free library: a slip recommending a book, left for a stranger
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS slips (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, visitor TEXT NOT NULL, title TEXT NOT NULL,
+            why TEXT NOT NULL, created TEXT NOT NULL, reports INTEGER NOT NULL DEFAULT 0
+        )
+    """)
+    # letters that readers leave on the last page, for the next person who finishes the book
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS letters (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            work_id TEXT NOT NULL,
+            visitor TEXT NOT NULL,
+            text TEXT NOT NULL,
+            place TEXT,
+            created TEXT NOT NULL,
+            reports INTEGER NOT NULL DEFAULT 0
+        )
+    """)
 
     # answers from the "beat the computer" game on the research page
     db.execute("""
@@ -385,9 +418,23 @@ def notes_db():
     return db
 
 
+# who was in the library recently: reader id -> time of their last step (kept in memory only)
+last_seen = {}
+
+
+def readers_now(minutes=30):
+    """How many different readers were here in the last half hour"""
+    edge = time.time() - minutes * 60
+    for visitor in [v for v, t in last_seen.items() if t < edge]:
+        del last_seen[visitor]
+    return len(last_seen)
+
+
 def count(kind):
     """Remember that something happened: a visit, a page read, an unwrapped blind date..."""
     visitor = request.cookies.get("reader") or getattr(request, "new_reader", "")
+    if visitor:
+        last_seen[visitor] = time.time()
     db = notes_db()
     db.execute(
         "INSERT INTO events (day, visitor, kind) VALUES (?, ?, ?)",
@@ -467,6 +514,7 @@ def index():
         "index.html",
         books=get_shelf(tonights_picks()),
         night_books=get_shelf(NIGHT_BOOKS),
+        tonight=tonight_in_the_library(),
         # ?season=winter shows the New Year look on any day (for testing)
         winter_books=get_shelf(WINTER_BOOKS) if is_winter() or request.args.get("season") == "winter" else []
     )
@@ -553,6 +601,15 @@ def read(work_id):
                                text="We couldn't load the text of this book. Please try again in a moment.")
 
     page = request.args.get("page", 1, type=int)
+    # ?p=123 opens the page that holds paragraph 123 (a link to a note on the margin)
+    wanted = request.args.get("p", type=int)
+    if wanted is not None:
+        seen = 0
+        for number, one in enumerate(pages, start=1):
+            if seen + len(one) > wanted:
+                page = number
+                break
+            seen += len(one)
     page = max(1, min(page, len(pages)))
     count("read")
 
@@ -570,7 +627,8 @@ def read(work_id):
         contents=chapters(pages),
         words_left=sum(len(p["text"].split()) for rest in pages[page - 1:] for p in rest),
         work_id=work_id,
-        has_page="page" in request.args
+        has_page="page" in request.args or "p" in request.args,
+        focus=wanted
     )
 
 
@@ -993,6 +1051,203 @@ def add_note(work_id):
     count("note")
 
     return jsonify({"note": {"id": note_id, "text": text, "place": place, "created": created}})
+
+
+def visitor_id():
+    """The reader's anonymous id: from their cookie, or the one they are getting right now"""
+    return request.cookies.get("reader") or getattr(request, "new_reader", "") or request.remote_addr or ""
+
+
+def ago(iso):
+    """'3 hours ago' for an ISO time"""
+    seconds = (datetime.now(timezone.utc) - datetime.fromisoformat(iso)).total_seconds()
+    for size, name in ((86400 * 30, "month"), (86400, "day"), (3600, "hour"), (60, "minute")):
+        if seconds >= size:
+            n = int(seconds // size)
+            return f"{n} {name}{'s' if n > 1 else ''} ago"
+    return "just now"
+
+
+@app.route("/api/letter/<work_id>", methods=["GET"])
+def get_letter(work_id):
+    """The newest letter for this book from someone else, and whether I already wrote one"""
+    me = visitor_id()
+    db = notes_db()
+    row = db.execute(
+        "SELECT id, text, place, created FROM letters WHERE work_id = ? AND visitor != ? AND reports < ? "
+        "ORDER BY id DESC LIMIT 1", (work_id, me, REPORTS_TO_HIDE)).fetchone()
+    mine = db.execute("SELECT text FROM letters WHERE work_id = ? AND visitor = ?", (work_id, me)).fetchone()
+    total = db.execute("SELECT COUNT(*) FROM letters WHERE work_id = ? AND reports < ?", (work_id, REPORTS_TO_HIDE)).fetchone()[0]
+    db.close()
+    letter = None
+    if row:
+        letter = {"id": row["id"], "text": row["text"], "place": row["place"], "ago": ago(row["created"])}
+    return jsonify({"letter": letter, "mine": mine["text"] if mine else None, "total": total})
+
+
+@app.route("/api/letter/<work_id>", methods=["POST"])
+def write_letter(work_id):
+    """Leave one letter on the last page of a book for whoever finishes it next"""
+    data = request.get_json(silent=True) or {}
+    text = " ".join(str(data.get("text", "")).split())
+    place = " ".join(str(data.get("place", "")).split())[:40]
+    if not 2 <= len(text) <= 280:
+        return jsonify({"error": "a letter is 2 to 280 characters"}), 400
+    if re.search(r"https?://|www\.", text, re.IGNORECASE):
+        return jsonify({"error": "links are not allowed in letters"}), 400
+    if BAD_WORDS.search(text) or BAD_WORDS.search(place):
+        return jsonify({"error": "let's keep the letters kind"}), 400
+    me = visitor_id()
+    now = time.time()
+    if now - last_note_time.get("letter:" + me, 0) < 30:
+        return jsonify({"error": "take a breath and try again in a few seconds"}), 429
+    last_note_time["letter:" + me] = now
+    created = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    db = notes_db()
+    # one letter per reader per book: writing again replaces it
+    db.execute("DELETE FROM letters WHERE work_id = ? AND visitor = ?", (work_id, me))
+    db.execute("INSERT INTO letters (work_id, visitor, text, place, created) VALUES (?, ?, ?, ?, ?)",
+               (work_id, me, text, place, created))
+    db.commit()
+    db.close()
+    count("letter")
+    return jsonify({"saved": True})
+
+
+@app.route("/api/letter/report/<int:letter_id>", methods=["POST"])
+def report_letter(letter_id):
+    db = notes_db()
+    db.execute("UPDATE letters SET reports = reports + 1 WHERE id = ?", (letter_id,))
+    db.commit()
+    db.close()
+    return jsonify({"reported": True})
+
+
+FEELINGS = ["moved", "comforted", "haunted", "hopeful", "restless", "amused", "lonely", "in love"]
+
+
+@app.route("/api/feeling/<work_id>", methods=["GET", "POST"])
+def feeling(work_id):
+    """How did this book make you feel? Everyone sees how others felt."""
+    me = visitor_id()
+    db = notes_db()
+    if request.method == "POST":
+        chosen = (request.get_json(silent=True) or {}).get("feeling")
+        if chosen not in FEELINGS:
+            db.close()
+            return jsonify({"error": "unknown feeling"}), 400
+        db.execute("INSERT OR REPLACE INTO feelings (work_id, visitor, feeling) VALUES (?, ?, ?)", (work_id, me, chosen))
+        db.commit()
+        count("feeling")
+    rows = db.execute("SELECT feeling, COUNT(*) AS n FROM feelings WHERE work_id = ? GROUP BY feeling", (work_id,)).fetchall()
+    mine = db.execute("SELECT feeling FROM feelings WHERE work_id = ? AND visitor = ?", (work_id, me)).fetchone()
+    db.close()
+    counts = {row["feeling"]: row["n"] for row in rows}
+    return jsonify({"feelings": FEELINGS, "counts": counts, "total": sum(counts.values()), "mine": mine["feeling"] if mine else None})
+
+
+@app.route("/api/gift", methods=["POST"])
+def make_gift():
+    """Give a book with a dedication, like writing on the first page of a real one"""
+    data = request.get_json(silent=True) or {}
+    work_id = str(data.get("work_id", ""))[:40]
+    title = " ".join(str(data.get("title", "")).split())[:120]
+    dedication = " ".join(str(data.get("dedication", "")).split())
+    sender = " ".join(str(data.get("sender", "")).split())[:40]
+    if not work_id or not title or not 2 <= len(dedication) <= 300:
+        return jsonify({"error": "write a few words for the first page (up to 300)"}), 400
+    if re.search(r"https?://|www\.", dedication, re.IGNORECASE) or BAD_WORDS.search(dedication) or BAD_WORDS.search(sender):
+        return jsonify({"error": "let's keep the dedication kind"}), 400
+    code = secrets.token_urlsafe(6)
+    db = notes_db()
+    db.execute("INSERT INTO gifts (code, work_id, title, dedication, sender, created) VALUES (?, ?, ?, ?, ?, ?)",
+               (code, work_id, title, dedication, sender, datetime.now(timezone.utc).isoformat(timespec="seconds")))
+    db.commit()
+    db.close()
+    count("gift")
+    return jsonify({"link": "/gift/" + code})
+
+
+@app.route("/gift/<code>")
+def open_gift(code):
+    db = notes_db()
+    gift = db.execute("SELECT * FROM gifts WHERE code = ?", (code,)).fetchone()
+    db.close()
+    if not gift:
+        abort(404)
+    count("gift_open")
+    return render_template("gift.html", gift=gift)
+
+
+@app.route("/little-library", methods=["GET", "POST"])
+def little_library():
+    """Take a slip, leave a slip: book recommendations passed between strangers"""
+    me = visitor_id()
+    message = None
+    if request.method == "POST":
+        title = " ".join(request.form.get("title", "").split())[:100]
+        why = " ".join(request.form.get("why", "").split())
+        if not title or not 3 <= len(why) <= 200:
+            message = "Write the book and a few words about why (up to 200)."
+        elif re.search(r"https?://|www\.", why + title, re.IGNORECASE) or BAD_WORDS.search(why + " " + title):
+            message = "Let's keep the slips kind, and without links."
+        else:
+            db = notes_db()
+            db.execute("INSERT INTO slips (visitor, title, why, created) VALUES (?, ?, ?, ?)",
+                       (me, title, why, datetime.now(timezone.utc).isoformat(timespec="seconds")))
+            db.commit()
+            db.close()
+            count("slip")
+            message = "Your slip is in the box. Someone will pull it out one night."
+    db = notes_db()
+    slip = db.execute("SELECT id, title, why, created FROM slips WHERE visitor != ? AND reports < ? ORDER BY RANDOM() LIMIT 1",
+                      (me, REPORTS_TO_HIDE)).fetchone()
+    total = db.execute("SELECT COUNT(*) FROM slips WHERE reports < ?", (REPORTS_TO_HIDE,)).fetchone()[0]
+    db.close()
+    count("little_library")
+    return render_template("little_library.html", slip=slip, ago=ago(slip["created"]) if slip else "", total=total, message=message)
+
+
+@app.route("/api/slip/report/<int:slip_id>", methods=["POST"])
+def report_slip(slip_id):
+    db = notes_db()
+    db.execute("UPDATE slips SET reports = reports + 1 WHERE id = ?", (slip_id,))
+    db.commit()
+    db.close()
+    return jsonify({"reported": True})
+
+
+def pages_this_month():
+    """How many pages the whole library read this month, together"""
+    db = notes_db()
+    n = db.execute("SELECT COUNT(*) FROM events WHERE kind = 'read' AND day >= ?",
+                   (datetime.now(timezone.utc).date().replace(day=1).isoformat(),)).fetchone()[0]
+    db.close()
+    return n
+
+
+def tonight_in_the_library():
+    """What real readers are doing: who is here, and the newest notes in the margins"""
+    db = notes_db()
+    rows = db.execute(
+        "SELECT work_id, paragraph, text, place, created FROM notes WHERE reports < ? ORDER BY id DESC LIMIT 12",
+        (REPORTS_TO_HIDE,)).fetchall()
+    letters = db.execute("SELECT COUNT(*) FROM letters WHERE reports < ?", (REPORTS_TO_HIDE,)).fetchone()[0]
+    db.close()
+    notes, seen = [], set()
+    for row in rows:
+        if row["work_id"] in seen:
+            continue        # one note per book, so one busy book doesn't fill the whole shelf
+        seen.add(row["work_id"])
+        title = (book_cache.get(row["work_id"]) or {}).get("title")
+        if not title:
+            continue
+        notes.append({"text": row["text"], "place": row["place"], "ago": ago(row["created"]), "title": title,
+                      "link": f"/read/{row['work_id']}?p={row['paragraph']}"})
+        if len(notes) == 3:
+            break
+    return {"readers": readers_now(), "notes": notes, "letters": letters, "pages": pages_this_month(),
+            "month": datetime.now(timezone.utc).strftime("%B")}
 
 
 @app.route("/api/notes/report/<int:note_id>", methods=["POST"])
