@@ -119,3 +119,8 @@ def test_winter_shelf_can_be_previewed(client, monkeypatch):
     response = client.get("/?season=winter")
     assert response.status_code == 200
     assert b"Winter reading" in response.data
+
+
+def test_reading_habit_is_on_every_page_and_the_shelf(client):
+    assert b"/static/reading-habit.js" in client.get("/").data
+    assert b"My reading habit" in client.get("/shelf").data

@@ -686,6 +686,20 @@
         .catch(function() {});
 })();
 
+// ---------- reading time ----------
+// Every 15 seconds, if this page is open in front of the reader and they scrolled, tapped or
+// pressed a key in the last two minutes, a quarter of a minute goes to today's reading.
+(function() {
+    if (!window.readingHabit) return;
+    let lastActive = Date.now();
+    ["scroll", "keydown", "pointerdown", "touchstart", "wheel"].forEach(function(name) {
+        addEventListener(name, function() { lastActive = Date.now(); }, {passive: true});
+    });
+    setInterval(function() {
+        if (document.visibilityState === "visible" && Date.now() - lastActive < 120000) readingHabit.add(0.25);
+    }, 15000);
+})();
+
 // ---------- share a line ----------
 // Select a few words in the book and the library types them onto a catalog card
 // (a 1080 × 1350 picture, the size social apps like), with the book, author and page.
