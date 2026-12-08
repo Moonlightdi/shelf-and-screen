@@ -5,7 +5,8 @@ How Shelf & Screen grew, version by version. Dates are the real dates of the com
 ## 3.0 · Emoji books · December 9, 2026
 
 - **The new daily game** (`/daily`): five classics a day, each told in emojis (🐋⚓🌊🦵😤). Pick the title from six. A miss gives a clue, first the year, then the author; you get 3, 2 or 1 points. The answer shows the cover and opens the book, free to read here. Share your day as a row of colored squares, and keep a streak.
-- 74 books, each one before any comes back; the answers stay on the server.
+- 190 books, from Aesop and Homer to Harry Potter and The Hunger Games; each one comes back only after all the others. The answers stay on the server.
+- **Endless mode:** after the five books of the day, "keep playing" brings random books, none twice until you've had them all.
 - Only emojis that every computer can draw (a few newer ones were swapped for older ones).
 - The color game moved to the research page, where it belongs to the study. Its first clue now shows the cover's five colors as crisp bands with a soft shine, and names them in words.
 

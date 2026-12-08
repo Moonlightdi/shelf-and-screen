@@ -80,9 +80,10 @@
             <p id="eg-streak"></p>
             <p id="eg-wait"></p>
             <button class="btn primary" id="eg-share" type="button">share my result</button>
+            <button class="btn" id="eg-endless" type="button">keep playing →</button>
         </div>
     </div>
-    <p class="eg-more">New books every day at midnight. Like colors more? Try <a href="/research#game">the cover game</a>.</p>
+    <p class="eg-more">{{ total }} books in the game. New ones every day at midnight. Like colors more? Try <a href="/research#game">the cover game</a>.</p>
 </div>
 {% endblock %}
 
@@ -96,6 +97,8 @@
     };
     const SQUARES = ["🟥", "🟧", "🟨", "🟩"];
     let day = null, card = 0, tries = 0, busy = false, results = [];
+    // endless mode: random books after the five of the day, none twice until you've had them all
+    let mode = "daily", current = null, endless = store.get("emoji-endless") || {right: 0, played: 0};
 
     function dots() {
         Array.from($("eg-dots").children).forEach(function(d, i) {
@@ -104,7 +107,7 @@
     }
 
     function show() {
-        const p = day.puzzles[card];
+        const p = mode === "endless" ? current : day.puzzles[card];
         tries = 0; busy = false;
         $("eg-emojis").textContent = p.emojis;
         $("eg-emojis").style.animation = "none"; void $("eg-emojis").offsetWidth; $("eg-emojis").style.animation = "";
@@ -131,7 +134,8 @@
         if (busy) return;
         busy = true;
         fetch("/api/emoji/guess", {method: "POST", headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({n: day.number, card: card, tries: tries, title: btn.dataset.title})})
+            body: JSON.stringify(mode === "endless" ? {index: current.index, tries: tries, title: btn.dataset.title}
+                                                    : {n: day.number, card: card, tries: tries, title: btn.dataset.title})})
             .then(function(r) { return r.json(); })
             .then(function(res) {
                 busy = false;
@@ -152,15 +156,21 @@
             if (b.dataset.title === res.title) b.classList.add("right"); else if (!b.classList.contains("wrong")) b.style.opacity = 0.35;
         });
         badge(res.right, res.right ? "+" + res.points + (res.points === 3 ? " · first try!" : "") : "it was this one");
-        results.push(res.right ? res.points : 0);
+        if (mode === "endless") {
+            const seen = store.get("emoji-seen") || [];
+            seen.push(current.index); store.set("emoji-seen", current.left <= 0 ? [] : seen);
+            endless.played++; if (res.right) endless.right++; store.set("emoji-endless", endless);
+            $("eg-no").textContent = "endless · " + endless.right + " of " + endless.played + " guessed";
+        } else results.push(res.right ? res.points : 0);
         $("eg-title").textContent = res.title;
         $("eg-by").textContent = res.author + " · " + (res.year < 0 ? (-res.year) + " BC" : res.year);
         $("eg-cover").style.visibility = res.cover ? "" : "hidden";
         if (res.cover) $("eg-cover").src = res.cover;
         $("eg-read").hidden = !res.work_id;
         if (res.work_id) $("eg-read").href = "/book/" + res.work_id;
-        $("eg-next").textContent = card + 1 < day.puzzles.length ? "next book" : "see my score";
+        $("eg-next").textContent = mode === "endless" || card + 1 < day.puzzles.length ? "next book" : "see my score";
         $("eg-answer").classList.add("show");
+        if (mode === "endless") return;
         store.set("emoji-" + day.number, {results: results, card: card + 1});
         dots();
     }
@@ -187,7 +197,23 @@
         dots();
     }
 
+    function nextEndless() {
+        const seen = store.get("emoji-seen") || [];
+        fetch("/api/emoji/next?seen=" + seen.join(",")).then(function(r) { return r.json(); }).then(function(p) {
+            current = p; show();
+        });
+    }
+    $("eg-endless").addEventListener("click", function() {
+        mode = "endless";
+        $("eg-done").classList.remove("show");
+        $("eg-play").style.display = "";
+        $("eg-dots").style.display = "none";
+        $("eg-no").textContent = "endless · " + endless.right + " of " + endless.played + " guessed";
+        nextEndless();
+    });
+
     $("eg-next").addEventListener("click", function() {
+        if (mode === "endless") { nextEndless(); return; }
         card++;
         if (card >= day.puzzles.length) done(); else show();
     });
