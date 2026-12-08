@@ -9,6 +9,7 @@ import re
 import secrets
 import sqlite3
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -231,6 +232,8 @@ def clean_description(text):
     """Remove Open Library's extra notes and links from a description"""
     text = re.split(r"\s*(?:\\?-{2,}|\(\[source\]|Also contained in)", text)[0]
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"(\*\*|__)(.+?)\1", r"\2", text)      # **bold** from Markdown
+    text = text.replace("**", "")
     return text.strip() or "No description yet."
 
 
@@ -592,7 +595,7 @@ def book(work_id):
     return render_template(
         "book.html",
         title=info["title"],
-        description=info["description"],
+        description=clean_description(info["description"]),
         cover=info["cover"],
         palette=info["palette"],
         mood=mood,
@@ -979,6 +982,30 @@ def guesses_csv():
                     headers={"Content-Disposition": "attachment; filename=shelf-and-screen-guesses.csv"})
 
 
+research_wall_cache = []
+
+
+def research_wall():
+    """64 real covers from the study, 8 from each genre, mixed the same way every time"""
+    if not research_wall_cache:
+        try:
+            with open(os.path.join(BASE_DIR, "research_covers.csv"), encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+        except OSError:
+            return []
+        by_genre = {}
+        for row in rows:
+            if row.get("cover_id"):
+                by_genre.setdefault(row["genre"], []).append(row)
+        mixed = []
+        for genre, books in sorted(by_genre.items()):
+            mixed += random.Random(genre).sample(books, min(8, len(books)))
+        random.Random("wall").shuffle(mixed)
+        research_wall_cache.extend({"id": r["cover_id"], "title": r["title"], "genre": r["genre"],
+                                    "color": (r.get("palette") or "#2a2650").split()[0]} for r in mixed)
+    return research_wall_cache
+
+
 @app.route("/research")
 @app.route("/daily")
 def research():
@@ -989,7 +1016,8 @@ def research():
     except (OSError, ValueError):
         data = None
     count("research")
-    return render_template("research.html", data=data, daily=request.path == "/daily", live=people_vs_machine())
+    return render_template("research.html", data=data, daily=request.path == "/daily", live=people_vs_machine(),
+                           wall=research_wall())
 
 
 @app.route("/api/readable/<work_id>")
@@ -1356,24 +1384,24 @@ def google_translate(text, lang):
 def machine_translate(texts, lang):
     """Many short texts at once: joined by line breaks into requests of about 1800 characters,
     then split again. If the lines don't come back one for one, those texts go one at a time."""
-    out, batch = [], []
-
-    def flush():
-        if not batch:
-            return
-        lines = google_translate("\n".join(batch), lang).split("\n")
-        if len(lines) == len(batch):
-            out.extend(line.strip() for line in lines)
-        else:
-            out.extend(google_translate(t, lang).strip() for t in batch)
-        batch.clear()
-
+    batches, batch = [], []
     for text in texts:
         if batch and sum(len(t) + 1 for t in batch) + len(text) > 1800:
-            flush()
+            batches.append(batch)
+            batch = []
         batch.append(text)
-    flush()
-    return out
+    if batch:
+        batches.append(batch)
+
+    def one(batch):
+        lines = google_translate("\n".join(batch), lang).split("\n")
+        if len(lines) == len(batch):
+            return [line.strip() for line in lines]
+        return [google_translate(t, lang).strip() for t in batch]
+
+    # all the batches of a page at the same time, so a new page is translated in about a second
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return [line for result in pool.map(one, batches) for line in result]
 
 
 @app.route("/api/translate", methods=["POST"])

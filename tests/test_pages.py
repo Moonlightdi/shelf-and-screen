@@ -219,7 +219,7 @@ def test_the_library_cat_comes_with_every_page(client):
     page = client.get("/").get_data(as_text=True)
     assert "/static/cat.js" in page
     cat = client.get("/static/cat.js").get_data(as_text=True)
-    assert "cat-hidden" in cat and "tipsToday < 4" in cat
+    assert "cat-hidden" in cat and "tipsToday < 6" in cat
     access = client.get("/access").get_data(as_text=True)
     assert 'id="cat-switch"' in access
 

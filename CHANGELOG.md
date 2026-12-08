@@ -2,6 +2,15 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 2.8 · A study you can read, a cat with a lot to say · December 9, 2026
+
+- **The study is now a story** (`/research`): the short answer first, in big letters; then a wall of 64 real covers from the study, all mixed up, where you tap a cover to see its genre (can you find the horror?); then every genre as a card with real covers and one plain sentence. All the numbers, charts and the confusion table are still there under "see all the numbers". "What I learned" and the method are unchanged.
+- **Sounds never stop:** the sounds are now made on the browser's audio thread (an AudioWorklet), so they keep going when the tab is in the background, with no pauses, and still never loop.
+- **Ink the cat** says something different every time: page tips, real facts about books and authors, things a library cat would say, lines for late nights, winter and the sounds you're playing. He comes in from either side, sits in a different spot, sometimes naps, sometimes just walks past.
+- **Books that aren't free** now say why (copyright) and where to get them: see if Open Library can lend it, find it in a library nearby, or read a free short story now.
+- **Languages:** while a page is translated, a soft moon shows instead of the English text, and the server translates the parts of a page at the same time, so pages switch faster.
+- Book descriptions no longer show Markdown stars.
+
 ## 2.7 · Sounds to read by · December 9, 2026
 
 - **Sounds to read by** (the headphones in the header): rain on the window, a fireplace, the sea, a summer night with crickets and an old clock. Mix them with sliders, or pick a mix: rainy night, by the fire, seaside, summer night.
