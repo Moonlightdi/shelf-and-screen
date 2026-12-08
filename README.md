@@ -34,9 +34,11 @@ I turned the color code into a small research project. `research.py` collected 1
 
 The same data powers **today's drawer** (`/daily`): five covers a day, the same for everyone, shown only as their colors. You guess the genre with up to three clues and see how you did against the computer and other players.
 
+The full history of the project, version by version, is in [CHANGELOG.md](CHANGELOG.md).
+
 ## Tests
 
-`pytest` runs 30 automatic checks: the research dataset (1,200 covers, no duplicates), that the color-only judge beats random guessing, the confidence-interval math, that the reader keeps whole books and drops the license, and that every page of the site opens. GitHub runs them on every commit; the badge at the top shows the result.
+`pytest` runs 37 automatic checks: the research dataset (1,200 covers, no duplicates), that the color-only judge beats random guessing, the confidence-interval math, that the reader keeps whole books and drops the license, and that every page of the site opens. GitHub runs them on every commit; the badge at the top shows the result.
 
 ## Recent updates
 
