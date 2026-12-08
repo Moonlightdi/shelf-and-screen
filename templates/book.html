@@ -200,6 +200,7 @@
             {% endif %}
             <button class="btn" id="share-btn">share this vibe</button>
             <button class="btn" id="gift-btn" type="button">give it to someone</button>
+            <button class="btn" id="club-btn" type="button">start a book club</button>
         </div>
         <div id="listen-slot" data-work="{{ work_id }}"></div>
 
@@ -231,6 +232,20 @@
     </div>
     <div class="feel-row" id="feel-row"></div>
 </section>
+
+<div class="gift-modal" id="club-modal" hidden>
+    <form class="gift-form panel" id="club-form">
+        <span class="label">for a class or a library</span>
+        <h3>Start a book club</h3>
+        <p class="note">Everyone reads this book on their own phone, and the club page shows how far the group got and what they wrote in the margins. No names are collected.</p>
+        <input id="club-name" maxlength="60" placeholder="club name, e.g. 9B Literature or Saturday readers" required>
+        <div class="gift-row">
+            <button class="btn primary" type="submit">start the club</button>
+            <button class="btn" type="button" id="club-close">close</button>
+        </div>
+        <p class="note" id="club-status"></p>
+    </form>
+</div>
 
 <div class="gift-modal" id="gift-modal" hidden>
     <form class="gift-form panel" id="gift-form">
@@ -338,6 +353,23 @@
             note.textContent = d.mine ? (d.total === 1 ? "You are the first to say how it felt." : d.total + " readers said how it made them feel.") : "Pick one word. You'll see how other readers felt.";
         }
         fetch("/api/feeling/" + encodeURIComponent(thisBook.id)).then(function(r) { return r.json(); }).then(draw).catch(function() {});
+    })();
+
+    // ---------- start a book club ----------
+    (function() {
+        const modal = document.getElementById("club-modal");
+        document.getElementById("club-btn").addEventListener("click", function() { modal.hidden = false; document.getElementById("club-name").focus(); });
+        document.getElementById("club-close").addEventListener("click", function() { modal.hidden = true; });
+        modal.addEventListener("click", function(e) { if (e.target === modal) modal.hidden = true; });
+        document.getElementById("club-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            fetch("/api/club", {method: "POST", headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({work_id: thisBook.id, title: thisBook.title, name: document.getElementById("club-name").value})})
+                .then(function(r) { return r.json(); }).then(function(d) {
+                    if (d.code) location.href = "/club/" + d.code;
+                    else document.getElementById("club-status").textContent = d.error || "Something went wrong.";
+                });
+        });
     })();
 
     // ---------- give it to someone ----------

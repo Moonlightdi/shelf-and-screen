@@ -376,6 +376,19 @@ def notes_db():
             PRIMARY KEY (code, visitor)
         )
     """)
+    # book clubs: a class or a library group reads one book; the leader sees progress without names
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS clubs (
+            code TEXT PRIMARY KEY, work_id TEXT NOT NULL, title TEXT NOT NULL,
+            name TEXT NOT NULL, created TEXT NOT NULL
+        )
+    """)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS club_members (
+            code TEXT NOT NULL, visitor TEXT NOT NULL, page INTEGER NOT NULL, total INTEGER,
+            updated TEXT NOT NULL, PRIMARY KEY (code, visitor)
+        )
+    """)
     # how a book made readers feel: one feeling per reader per book
     db.execute("""
         CREATE TABLE IF NOT EXISTS feelings (
@@ -1172,6 +1185,86 @@ def step_together(code):
     db.close()
     return jsonify({"friends": [{"name": row["name"] or "a friend", "page": row["page"], "total": row["total"], "ago": ago(row["updated"])}
                                 for row in rows]})
+
+
+CLUB_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+@app.route("/api/club", methods=["POST"])
+def create_club():
+    """A teacher or librarian starts a club for one book and gets a short code"""
+    data = request.get_json(silent=True) or {}
+    work_id = str(data.get("work_id", ""))[:40]
+    title = " ".join(str(data.get("title", "")).split())[:120]
+    name = " ".join(str(data.get("name", "")).split())[:60]
+    if not work_id or not title or not 2 <= len(name) <= 60 or BAD_WORDS.search(name):
+        return jsonify({"error": "give the club a name"}), 400
+    db = notes_db()
+    while True:
+        code = "".join(secrets.choice(CLUB_LETTERS) for _ in range(6))
+        if not db.execute("SELECT 1 FROM clubs WHERE code = ?", (code,)).fetchone():
+            break
+    db.execute("INSERT INTO clubs (code, work_id, title, name, created) VALUES (?, ?, ?, ?, ?)",
+               (code, work_id, title, name, datetime.now(timezone.utc).isoformat(timespec="seconds")))
+    db.commit()
+    db.close()
+    count("club_new")
+    return jsonify({"code": code})
+
+
+@app.route("/api/club/<code>", methods=["POST"])
+def club_step(code):
+    """A member's page in the club book (no name is ever stored)"""
+    data = request.get_json(silent=True) or {}
+    page, total = data.get("page"), data.get("total")
+    if not isinstance(page, int) or page < 1:
+        return jsonify({"error": "bad page"}), 400
+    db = notes_db()
+    club = db.execute("SELECT code FROM clubs WHERE code = ?", (code.upper(),)).fetchone()
+    if club:
+        db.execute("INSERT INTO club_members (code, visitor, page, total, updated) VALUES (?, ?, ?, ?, ?) "
+                   "ON CONFLICT(code, visitor) DO UPDATE SET page = MAX(page, excluded.page), total = excluded.total, updated = excluded.updated",
+                   (code.upper(), visitor_id(), page, total if isinstance(total, int) else None,
+                    datetime.now(timezone.utc).isoformat(timespec="seconds")))
+        db.commit()
+    db.close()
+    return jsonify({"ok": bool(club)})
+
+
+@app.route("/club", methods=["GET", "POST"])
+def club_door():
+    """Enter a club code"""
+    if request.method == "POST":
+        code = "".join(ch for ch in request.form.get("code", "").upper() if ch.isalnum())
+        return redirect(url_for("club_page", code=code))
+    count("club_door")
+    return render_template("club.html", club=None)
+
+
+@app.route("/club/<code>")
+def club_page(code):
+    """The club: the book, how far the group has read together, and their notes"""
+    code = code.upper()
+    db = notes_db()
+    club = db.execute("SELECT * FROM clubs WHERE code = ?", (code,)).fetchone()
+    if not club:
+        db.close()
+        return render_template("club.html", club=None, missing=code), 404
+    members = db.execute("SELECT page, total, updated FROM club_members WHERE code = ?", (code,)).fetchall()
+    notes = db.execute("SELECT paragraph, text, created FROM notes WHERE work_id = ? AND created >= ? AND reports < ? ORDER BY id DESC",
+                       (club["work_id"], club["created"], REPORTS_TO_HIDE)).fetchall()
+    letters = db.execute("SELECT COUNT(*) FROM letters WHERE work_id = ? AND created >= ?", (club["work_id"], club["created"])).fetchone()[0]
+    db.close()
+    count("club")
+    # how far the group got: five steps from "just started" to "finished"
+    steps = [0, 0, 0, 0, 0]
+    for m in members:
+        share = m["page"] / m["total"] if m["total"] else 0
+        steps[4 if share >= 1 else min(3, int(share * 4))] += 1
+    week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    return render_template("club.html", club=club, members=len(members), steps=steps,
+                           active=sum(1 for m in members if m["updated"] >= week_ago),
+                           finished=steps[4], notes=notes[:6], note_count=len(notes), letters=letters)
 
 
 FEELINGS = ["moved", "comforted", "haunted", "hopeful", "restless", "amused", "lonely", "in love"]

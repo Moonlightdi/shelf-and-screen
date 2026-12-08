@@ -904,6 +904,16 @@
     setInterval(step, 60000);
 })();
 
+// ---------- book club ----------
+(function() {
+    const WORK = {{ work_id | tojson }};
+    let code = new URLSearchParams(location.search).get("club");
+    try { if (code) localStorage.setItem("club:" + WORK, code); else code = localStorage.getItem("club:" + WORK); } catch (e) {}
+    if (!code) return;
+    fetch("/api/club/" + encodeURIComponent(code), {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({page: {{ page }}, total: {{ total }}})}).catch(function() {});
+})();
+
 // ---------- listen, sleep, easy ----------
 (function() {
     const $ = function(id) { return document.getElementById(id); };
