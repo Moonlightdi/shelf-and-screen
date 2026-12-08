@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+
+{% block title %}Display & access · Shelf & Screen{% endblock %}
+{% block description %}Make the night library easier to read: bigger text, high contrast, calm motion, an easy-to-read font, and color names in words.{% endblock %}
+
+{% block head %}
+<style>
+    .access { max-width: 760px; margin: 0 auto; }
+    .modes { display: grid; gap: 12px; margin-top: 24px; }
+    .mode { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 20px 22px; cursor: pointer; }
+    .mode b { display: block; font-size: 19px; color: var(--moon); margin-bottom: 4px; }
+    .mode span { color: var(--silver); font-size: 15px; line-height: 1.5; }
+    .switch { position: relative; width: 58px; height: 32px; flex: none; }
+    .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .switch i { position: absolute; inset: 0; border-radius: 16px; background: rgba(255, 255, 255, 0.14); border: 1px solid var(--line); transition: background 0.2s; }
+    .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--silver); transition: transform 0.2s var(--ease), background 0.2s; }
+    .switch input:checked + i { background: var(--paper); }
+    .switch input:checked + i::after { transform: translateX(26px); background: #2b2118; }
+    .switch input:focus-visible + i { outline: 3px solid #ffd98a; outline-offset: 3px; }
+    .always { margin-top: 34px; }
+    .always ul { margin: 10px 0 0; padding-left: 20px; color: var(--silver); line-height: 1.8; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block main %}
+<section class="section access">
+    <span class="label">for every reader</span>
+    <h1>Display &amp; access</h1>
+    <p class="note">The library should be easy to read for everyone: if letters are hard to see, colors look the same to you, or moving things make you dizzy. These settings stay on in this browser.</p>
+
+    <div class="modes">
+        <label class="mode panel">
+            <div><b>Bigger text</b><span>Everything on the site gets about a fifth larger.</span></div>
+            <span class="switch"><input type="checkbox" data-mode="big" aria-label="bigger text"><i></i></span>
+        </label>
+        <label class="mode panel">
+            <div><b>High contrast</b><span>Brighter text, solid backgrounds, underlined links and a clear outline on whatever you select.</span></div>
+            <span class="switch"><input type="checkbox" data-mode="contrast" aria-label="high contrast"><i></i></span>
+        </label>
+        <label class="mode panel">
+            <div><b>Calm motion</b><span>No animations, no falling snow, nothing that moves on its own.</span></div>
+            <span class="switch"><input type="checkbox" data-mode="calm" aria-label="calm motion"><i></i></span>
+        </label>
+        <label class="mode panel">
+            <div><b>Easy-to-read font</b><span>Atkinson Hyperlegible, a font designed for people with low vision, with a little more space between letters and words. Helpful for dyslexia too.</span></div>
+            <span class="switch"><input type="checkbox" data-mode="easy" aria-label="easy-to-read font"><i></i></span>
+        </label>
+    </div>
+
+    <div class="always">
+        <span class="label">always on, for everyone</span>
+        <h2>Colors in words</h2>
+        <p class="note">The site talks a lot about colors. If some colors look the same to you, you don't miss anything:</p>
+        <ul>
+            <li>every book page says its cover colors in words, like "blood red · ink black · old paper";</li>
+            <li>screen readers hear those names too, and the color search names the color you pick;</li>
+            <li>in the reader: <b>listen</b> reads the page aloud, <b>easy</b> adds a reading ruler, and A+ makes the letters bigger.</li>
+        </ul>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    function load() { try { return JSON.parse(localStorage.getItem("access")) || []; } catch (e) { return []; } }
+    function save(list) { try { localStorage.setItem("access", JSON.stringify(list)); } catch (e) {} }
+    const on = load();
+    document.querySelectorAll("[data-mode]").forEach(function(box) {
+        const mode = box.dataset.mode;
+        box.checked = on.indexOf(mode) !== -1;
+        box.addEventListener("change", function() {
+            let list = load().filter(function(m) { return m !== mode; });
+            if (box.checked) list.push(mode);
+            save(list);
+            document.documentElement.classList.toggle("a11y-" + mode, box.checked);
+            if (mode === "calm" && box.checked) { const snow = document.querySelector("canvas.snow"); if (snow) snow.remove(); }
+        });
+    });
+})();
+</script>
+{% endblock %}

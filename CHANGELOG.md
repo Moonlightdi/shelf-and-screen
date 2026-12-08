@@ -4,6 +4,8 @@ How Shelf & Screen grew, version by version. Dates are the real dates of the com
 
 ## 2.4 · Book clubs for classes and libraries · December 8, 2026
 
+- **Display & access** (`/access`): bigger text, high contrast, calm motion (no animations or snow) and an easy-to-read font for low vision and dyslexia. Settings apply before the page is drawn, so nothing flashes.
+- **Colors in words:** for people who don't tell some colors apart, every book page names its cover colors ("blood red · ink black · old paper"), screen readers hear them, and any color picked in the color search gets a name.
 - **What does it mean?** Select an old word in the reader ("countenance", "hither") and a small library card explains it, from the Free Dictionary API.
 - **Book clubs:** a teacher or librarian starts a club for a book and gets a six-letter code. Members read on their own phones; the club page shows how many joined, read this week and finished, how far everyone got, and the notes they left in the margins. No names are collected.
 

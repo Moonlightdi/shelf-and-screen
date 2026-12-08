@@ -17,6 +17,7 @@
 
 {% block head %}
 <style>
+    .color-words { display: block; font-family: var(--type); font-size: 13px; color: var(--silver); margin-top: 2px; }
     .feel-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .feel-row button { position: relative; overflow: hidden; min-width: 120px; padding: 12px 16px 10px; text-align: left; border-radius: 10px;
         border: 1px solid var(--line); background: none; color: var(--moon); font: inherit; cursor: pointer; }
@@ -206,10 +207,11 @@
 
         {% if mood %}
             <div class="vibe-card panel rise" style="animation-delay: 0.15s">
-                <div class="vibe-swatch">{% for c in palette[:4] %}<span style="background: {{ c }}"></span>{% endfor %}</div>
+                <div class="vibe-swatch" role="img" aria-label="cover colors: {% for c in palette[:4] %}{{ c | color_name }}{{ ', ' if not loop.last }}{% endfor %}">{% for c in palette[:4] %}<span style="background: {{ c }}" title="{{ c | color_name }}"></span>{% endfor %}</div>
                 <div>
                     <small>the vibe of this book</small>
                     <strong>{{ mood.name }}</strong>
+                    <span class="color-words">{% for c in palette[:3] %}{{ c | color_name }}{{ " · " if not loop.last }}{% endfor %}</span>
                     <span>{{ vibe_lines.get(mood.name, "") }}</span>
                 </div>
             </div>

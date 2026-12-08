@@ -3,6 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+        // display settings from /access, applied before the page is drawn so nothing flashes
+        try { (JSON.parse(localStorage.getItem("access")) || []).forEach(function(m) { document.documentElement.classList.add("a11y-" + m); }); } catch (e) {}
+    </script>
     <title>{% block title %}Shelf & Screen{% endblock %}</title>
     <meta name="description" content="{% block description %}A night library: find a book's mood from its cover colors, read free classics in full, find books by color and play a daily cover game.{% endblock %}">
     <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
@@ -434,6 +438,21 @@
         .cover.no-image::before { content: ""; }
         .cover.no-image::after { content: "☾"; display: flex; align-items: center; justify-content: center; font-size: 38px; color: var(--paper); opacity: 0.35; background: none; }
 
+        /* ---------- display settings (/access) ---------- */
+        html.a11y-big body { zoom: 1.18; }
+        html.a11y-contrast { --silver: #e6e9f5; --moon: #ffffff; --line: rgba(255, 255, 255, 0.55); --glass: rgba(255, 255, 255, 0.1); }
+        html.a11y-contrast body { background: #05061a !important; }
+        html.a11y-contrast .panel, html.a11y-contrast .card, html.a11y-contrast .reader { background: #0b0d24 !important; border: 1px solid rgba(255, 255, 255, 0.55) !important; backdrop-filter: none !important; }
+        html.a11y-contrast .note, html.a11y-contrast p, html.a11y-contrast small, html.a11y-contrast span { opacity: 1 !important; }
+        html.a11y-contrast a:not(.btn) { text-decoration: underline; }
+        html.a11y-contrast .btn { border-width: 2px; }
+        html.a11y-contrast :focus-visible { outline: 3px solid #ffd98a !important; outline-offset: 3px; }
+        html.a11y-calm *, html.a11y-calm *::before, html.a11y-calm *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        html.a11y-calm .snow, html.a11y-calm .garland i { display: none; }
+        html.a11y-calm .garland i { display: block; box-shadow: none; }
+        html.a11y-easy body { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; letter-spacing: 0.02em; word-spacing: 0.1em; }
+        html.a11y-easy h1, html.a11y-easy h2, html.a11y-easy h3 { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; letter-spacing: 0; }
+
         /* ---------- the New Year season (December 1 – January 10), turned on by static/winter.js ---------- */
         .garland { position: absolute; left: 0; right: 0; bottom: -22px; height: 30px; pointer-events: none; }
         .garland svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 24px; }
@@ -518,7 +537,7 @@
         <span class="moon-line" data-moon-name></span>
         made with ☾ by Diana · book data from Open Library · free books from Project Gutenberg<br>
         film information courtesy of IMDb (imdb.com), used with permission<br>
-        <a href="/little-library" style="color: inherit;">little free library</a> · <a href="/club" style="color: inherit;">book clubs</a> · <a href="/about" style="color: inherit;">about</a> · <a href="/card" style="color: inherit;">your library card</a>
+        <a href="/little-library" style="color: inherit;">little free library</a> · <a href="/club" style="color: inherit;">book clubs</a> · <a href="/access" style="color: inherit;">display &amp; access</a> · <a href="/about" style="color: inherit;">about</a> · <a href="/card" style="color: inherit;">your library card</a>
     </footer>
 
     <nav class="tabbar" aria-label="sections">
@@ -537,6 +556,7 @@
                 <a href="/research">the research</a>
                 <a href="/card">library card</a>
                 <a href="/about">about the library</a>
+                <a href="/access">display &amp; access</a>
             </div>
         </details>
     </nav>

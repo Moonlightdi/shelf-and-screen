@@ -201,3 +201,15 @@ def test_old_words_are_explained(client, monkeypatch):
     data = client.get("/api/define/Countenance").get_json()
     assert data["word"] == "countenance" and data["meanings"][0]["part"] == "noun"
     assert client.get("/api/define/<script>").status_code in (400, 404)
+
+
+def test_colors_have_names_in_words():
+    import app as site
+    assert site.color_name("#8b1e1e") == "blood red"
+    assert site.color_name("#0c1135") == "midnight blue"
+    assert site.color_name("not a color") == ""
+
+
+def test_access_page_opens(client):
+    page = client.get("/access")
+    assert page.status_code == 200 and b"High contrast" in page.data

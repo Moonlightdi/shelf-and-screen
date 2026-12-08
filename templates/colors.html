@@ -161,7 +161,15 @@
     let current = null, currentName = "", second = null, secondName = "", waitingForSecond = false;
     let ranked = [], shown = 0;
     const PAGE = 24, MAX = 120;
-    function nameOf(hex) { const known = SWATCHES.find(function(s) { return s[0] === hex; }); return known ? known[1] : ""; }
+    const NAMES = {{ color_names | tojson }};
+    // the nearest named color, so a color picked from a photo also gets a name in words
+    function nameOf(hex) {
+        const known = SWATCHES.find(function(s) { return s[0] === hex; });
+        if (known) return known[1];
+        const target = lab(hex); let best = "", bestD = Infinity;
+        NAMES.forEach(function(n) { const d = dist(target, lab(n[0])); if (d < bestD) { bestD = d; best = n[1]; } });
+        return best;
+    }
 
     function choose(hex, name) {
         hex = hex.toLowerCase();
@@ -290,7 +298,7 @@
         let s = [0, 0, 0], n = 0;
         for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; n++; }
         const hex = "#" + s.map(function(v) { return Math.round(v / n).toString(16).padStart(2, "0"); }).join("");
-        choose(hex, "your photo");
+        choose(hex, nameOf(hex) + " from your photo");
     }
     canvas.addEventListener("click", function(e) {
         const box = canvas.getBoundingClientRect();

@@ -902,6 +902,34 @@ def to_lab(hex_color):
     return 116 * y - 16, 500 * (x - y), 200 * (y - z)
 
 
+# Names for colors, so people who don't see color differences (or can't see well) still know them
+COLOR_NAMES = [
+    ("#111111", "ink black"), ("#4a4a4a", "charcoal"), ("#9a9a9a", "fog grey"), ("#d9d9d9", "silver"),
+    ("#ffffff", "white"), ("#f3ead8", "old paper"), ("#d9c8a0", "sand"), ("#a5764a", "leather brown"),
+    ("#5a3a22", "dark brown"), ("#8a1f1f", "blood red"), ("#d33a2c", "bright red"), ("#c74b6b", "rose"),
+    ("#e8b7c8", "blush pink"), ("#e07a3f", "sunset orange"), ("#f0a04b", "amber"), ("#d9b44a", "mustard"),
+    ("#f2e27a", "lemon yellow"), ("#8fae7b", "sage green"), ("#2e5e3e", "forest green"), ("#6bbf8a", "mint"),
+    ("#2f7a7a", "teal"), ("#4a7fb5", "sky blue"), ("#1f3a5f", "deep sea blue"), ("#0b1033", "midnight blue"),
+    ("#7b5ea7", "lavender"), ("#4b2a6b", "plum"), ("#b07ab8", "orchid"),
+]
+
+
+@app.template_filter("color_name")
+def color_name(hex_color):
+    """'#8a1f1f' -> 'blood red': the nearest named color, as people see it"""
+    try:
+        mine = to_lab(hex_color)
+    except (ValueError, TypeError):
+        return ""
+    return min(COLOR_NAMES, key=lambda pair: math.dist(mine, to_lab(pair[0])))[1]
+
+
+@app.route("/access")
+def access():
+    count("access")
+    return render_template("access.html")
+
+
 def same_colors(palette, title="", n=6):
     """Books from the research shelf whose covers look like this palette.
     The main colors count most: each color of this cover looks for its twin on the other one."""
@@ -936,7 +964,7 @@ def colors():
     count("colors")
     books = [{"id": r["cover_id"], "t": r["title"], "g": GENRES.get(r["genre"], ""), "p": r["palette"].split()}
              for r in game_data()["rows"]]
-    return render_template("colors.html", books=books)
+    return render_template("colors.html", books=books, color_names=COLOR_NAMES)
 
 
 @app.route("/research/guesses.csv")

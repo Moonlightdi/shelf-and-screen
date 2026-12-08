@@ -78,7 +78,7 @@
         requestAnimationFrame(frame);
     }
     function startSnow() {
-        if (quiet || get("snow") === "off" || running) return;
+        if (quiet || get("snow") === "off" || running || root.classList.contains("a11y-calm")) return;
         if (!canvas) {
             canvas = document.createElement("canvas");
             canvas.className = "snow";
