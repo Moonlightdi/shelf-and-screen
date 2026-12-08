@@ -163,7 +163,9 @@ def make_pages(text):
         if DIVIDER.match(line):
             paragraphs.append({"text": "", "heading": False, "divider": True})
             continue
-        heading = len(line) < 60 and (
+        # a chapter heading is short and in capitals or starts with "Chapter"...; a line in quotes
+        # ("CAROLINE BINGLEY.") is a caption under an old illustration, not a chapter
+        heading = len(line) < 60 and not line.startswith(("“", '"', "‘", "'", "[Illustration")) and (
             line.isupper() or line.lower().startswith(("chapter", "book ", "part ", "letter ", "stave "))
         )
         paragraphs.append({"text": line, "heading": heading, "divider": False})
@@ -216,6 +218,7 @@ def load_pages(book):
 
 def nice_heading(text):
     """'CHAPTER VI. THE BALL' -> 'Chapter VI. The Ball' (Roman numbers stay as they are)"""
+    text = text.strip("[] ")      # leftovers of "[Illustration: CHAPTER I.]"
     if not text.isupper():
         return text
     words = []

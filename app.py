@@ -330,6 +330,54 @@ def find_readable(work_id):
     return found
 
 
+other_ways_cache = {}
+
+
+@app.route("/api/other-ways/<work_id>")
+def other_ways(work_id):
+    """Legal ways to read a book that isn't free yet: borrow it from Open Library's lending library,
+    or read the free sample pages Google Books shows. Only what really exists for this book."""
+    if not re.fullmatch(r"OL\d+W", work_id):
+        return jsonify({"error": "not a book"}), 400
+    if work_id not in other_ways_cache:
+        ways = {"borrow": None, "sample": None}
+        try:
+            found = requests.get("https://openlibrary.org/search.json", timeout=10, params={
+                "q": f"key:/works/{work_id}", "fields": "key,ebook_access", "limit": 1}).json().get("docs", [])
+            if found and found[0].get("ebook_access") in ("borrowable", "public"):
+                ways["borrow"] = f"https://openlibrary.org/works/{work_id}"
+        except (requests.RequestException, ValueError):
+            pass
+        try:
+            info = get_book(work_id)
+            author = work_author(work_id) or ""
+            query = f'intitle:"{info["title"]}"' + (f' inauthor:"{author}"' if author else "")
+            items = requests.get("https://www.googleapis.com/books/v1/volumes", timeout=10, params={
+                "q": query, "maxResults": 10, "printType": "books"}).json().get("items", [])
+            for item in items:
+                access = item.get("accessInfo", {})
+                if access.get("embeddable") and access.get("viewability") in ("PARTIAL", "ALL_PAGES"):
+                    ways["sample"] = item.get("id")
+                    break
+        except (requests.RequestException, ValueError, KeyError):
+            pass
+        other_ways_cache[work_id] = ways
+    return jsonify(other_ways_cache[work_id])
+
+
+@app.route("/sample/<work_id>/<volume>")
+def sample(work_id, volume):
+    """The free sample pages of a new book, from Google Books, inside the library"""
+    if not re.fullmatch(r"OL\d+W", work_id) or not re.fullmatch(r"[A-Za-z0-9_-]{6,20}", volume):
+        abort(404)
+    try:
+        title = get_book(work_id)["title"]
+    except requests.RequestException:
+        title = "A book"
+    count("sample")
+    return render_template("sample.html", title=title, work_id=work_id, volume=volume)
+
+
 def work_author(work_id):
     """The name of the first author of a book on Open Library, or None"""
     work = requests.get(f"https://openlibrary.org/works/{work_id}.json", timeout=15).json()
