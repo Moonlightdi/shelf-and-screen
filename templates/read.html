@@ -266,6 +266,16 @@
     .quote-box canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
     .quote-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
+    /* what does it mean: a small dictionary card */
+    .define-card { position: fixed; z-index: 76; width: min(340px, calc(100vw - 32px)); padding: 16px 18px 14px; color: #2b2118;
+        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 25px, #d9cdb0 25px 26px); border-radius: 3px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); font-family: var(--type); line-height: 26px; }
+    .define-card b { display: block; font-family: var(--serif); font-size: 22px; font-weight: 600; }
+    .define-card p { margin: 4px 0 0; font-size: 15px; }
+    .define-card i { color: #8a2b22; font-style: normal; font-size: 13px; margin-right: 6px; }
+    .define-card em { display: block; color: #6b5a48; font-size: 14px; }
+    .define-close { position: absolute; top: 4px; right: 8px; border: 0; background: none; font-size: 24px; color: #2b2118; cursor: pointer; }
+
     /* how far into the whole book you are: a thin line along the top of the window */
     .book-line { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: rgba(244, 236, 216, 0.12); }
     .book-line i { display: block; height: 100%; background: var(--paper, #f4ecd8); }
@@ -447,6 +457,12 @@
         {% endif %}
 
         <button class="quote-btn" id="quote-btn" type="button" hidden>share this line</button>
+        <button class="quote-btn" id="define-btn" type="button" hidden>what does it mean?</button>
+        <div class="define-card" id="define-card" hidden role="dialog" aria-live="polite">
+            <button type="button" class="define-close" id="define-close" aria-label="close">×</button>
+            <b id="define-word"></b>
+            <div id="define-body"></div>
+        </div>
         <div class="quote-modal" id="quote-modal" hidden>
             <div class="quote-box" role="dialog" aria-label="share a line">
                 <canvas id="quote-canvas" width="1080" height="1350"></canvas>
@@ -1024,12 +1040,59 @@
         const text = sel.toString().replace(/\s+/g, " ").trim();
         return text.length >= 8 && text.length <= 420 ? {text: text, rect: range.getBoundingClientRect()} : null;
     }
+    // one word selected: offer its meaning instead of a quote card
+    const defineBtn = document.getElementById("define-btn"), card = document.getElementById("define-card");
+    let word = "", wordRect = null;
+    function placeWord() {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount || !reader.contains(sel.getRangeAt(0).commonAncestorContainer)) { defineBtn.hidden = true; return false; }
+        const text = sel.toString().trim().replace(/[^A-Za-z'-]/g, "");
+        if (!/^[A-Za-z][A-Za-z'-]{2,29}$/.test(text) || /\s/.test(sel.toString().trim())) { defineBtn.hidden = true; return false; }
+        word = text.toLowerCase(); wordRect = sel.getRangeAt(0).getBoundingClientRect();
+        defineBtn.style.left = Math.min(innerWidth - 110, Math.max(110, wordRect.left + wordRect.width / 2)) + "px";
+        defineBtn.style.top = Math.min(innerHeight - 70, Math.max(60, wordRect.top - 10)) + "px";
+        defineBtn.hidden = false; btn.hidden = true;
+        return true;
+    }
+    defineBtn.addEventListener("mousedown", function(e) { e.preventDefault(); });
+    defineBtn.addEventListener("click", function() {
+        defineBtn.hidden = true;
+        document.getElementById("define-word").textContent = word;
+        const body = document.getElementById("define-body"); body.textContent = "looking it up…";
+        card.hidden = false;
+        // below the word if there's room, otherwise above it, and never under the tabs at the bottom of a phone
+        function position() {
+            const bottomEdge = innerHeight - (innerWidth <= 700 ? 90 : 16);
+            card.style.left = Math.min(innerWidth - card.offsetWidth - 16, Math.max(16, wordRect.left - 20)) + "px";
+            let top = wordRect.bottom + 12;
+            if (top + card.offsetHeight > bottomEdge) top = wordRect.top - card.offsetHeight - 12;
+            card.style.top = Math.max(70, Math.min(top, bottomEdge - card.offsetHeight)) + "px";
+        }
+        position();
+        fetch("/api/define/" + encodeURIComponent(word)).then(function(r) { return r.json(); }).then(function(d) {
+            body.innerHTML = "";
+            if (!d.meanings || !d.meanings.length) { body.textContent = "This word isn't in the dictionary. It may be an old spelling or a name."; return; }
+            d.meanings.forEach(function(m) {
+                const p = document.createElement("p");
+                const part = document.createElement("i"); part.textContent = m.part;
+                p.appendChild(part); p.appendChild(document.createTextNode(m.text));
+                if (m.example) { const ex = document.createElement("em"); ex.textContent = "“" + m.example + "”"; p.appendChild(ex); }
+                body.appendChild(p);
+            });
+            position();
+        }).catch(function() { body.textContent = "The dictionary didn't answer. Try again in a moment."; });
+    });
+    document.getElementById("define-close").addEventListener("click", function() { card.hidden = true; });
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape") card.hidden = true; });
+    addEventListener("scroll", function() { card.hidden = true; }, {passive: true});
+
     function place() {
+        if (placeWord()) return;
         const found = selectedText();
         if (!found) { btn.hidden = true; return; }
         quote = found.text;
         btn.style.left = Math.min(innerWidth - 90, Math.max(90, found.rect.left + found.rect.width / 2)) + "px";
-        btn.style.top = Math.max(60, found.rect.top - 10) + "px";
+        btn.style.top = Math.min(innerHeight - 70, Math.max(60, found.rect.top - 10)) + "px";
         btn.hidden = false;
     }
     let timer;

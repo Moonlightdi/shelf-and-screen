@@ -187,3 +187,17 @@ def test_book_club_counts_readers_without_names(client):
     assert "9B Literature" in page and "Dracula" in page
     assert client.get("/club/NOPE00").status_code == 404
 
+
+
+def test_old_words_are_explained(client, monkeypatch):
+    import app as site
+
+    class Answer:
+        status_code = 200
+        def json(self):
+            return [{"meanings": [{"partOfSpeech": "noun", "definitions": [{"definition": "A person's face or facial expression.", "example": "his impassive countenance"}]}]}]
+    monkeypatch.setattr(site.requests, "get", lambda url, timeout=0: Answer())
+    site.definitions_cache.clear()
+    data = client.get("/api/define/Countenance").get_json()
+    assert data["word"] == "countenance" and data["meanings"][0]["part"] == "noun"
+    assert client.get("/api/define/<script>").status_code in (400, 404)
