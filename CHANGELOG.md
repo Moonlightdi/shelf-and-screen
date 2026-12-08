@@ -2,6 +2,12 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 2.5 · A cleaner look · December 8, 2026
+
+- **One typeface:** the whole site now uses Figtree, a clean modern sans-serif, instead of three fonts (a serif for headings, a typewriter for labels, a rounded font for text). Headings are bold and tight, small labels are uppercase.
+- **No more old paper:** the beige catalog cards, slips and letters are now plain white cards with soft corners, and buttons are white and dark pills. Less decoration, easier to read.
+- The sepia mode in the reader stays, for people who like reading on warm paper.
+
 ## 2.4 · Book clubs for classes and libraries · December 8, 2026
 
 - **Ink, the library cat:** a small black cat walks along the bottom of the screen now and then, sits down and sometimes says one useful thing about the page you're on. He waits until you've looked around, says at most one tip per page and four a day, never repeats himself, purrs when you tap him, and leaves for the day ("not now") or for good ("hide the cat", or the switch on the access page). With calm motion on he doesn't walk.

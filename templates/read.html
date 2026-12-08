@@ -211,7 +211,7 @@
     /* reading together */
     .together { display: flex; justify-content: flex-end; margin: -6px 0 16px; }
     .together-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-family: var(--type); font-size: 14px; color: var(--silver);
-        padding: 8px 14px; border: 1px dashed rgba(244, 236, 216, 0.35); border-radius: 10px; }
+        padding: 8px 14px; border: 1px dashed rgba(255, 255, 255, 0.35); border-radius: 10px; }
     .together-bar b { color: var(--paper); font-weight: 400; }
     .together-me { color: var(--moon); }
     .together-modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5, 6, 20, 0.7); }
@@ -222,27 +222,27 @@
     .together-status a { color: var(--paper); word-break: break-all; }
 
     /* reading tools: listen, sleep timer, easy reading */
-    .reader p.speaking { background: rgba(244, 236, 216, 0.12); box-shadow: 0 0 0 8px rgba(244, 236, 216, 0.12); border-radius: 6px; }
-    .tool-group button[aria-pressed="true"] { background: var(--paper, #f4ecd8); color: #2b2118; }
+    .reader p.speaking { background: rgba(255, 255, 255, 0.12); box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.12); border-radius: 6px; }
+    .tool-group button[aria-pressed="true"] { background: var(--paper, #ffffff); color: #121018; }
     .reader-wrap.easy .reader { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; letter-spacing: 0.02em; word-spacing: 0.12em; line-height: 2; }
     .ruler { position: fixed; left: 0; right: 0; height: 2.2em; z-index: 60; pointer-events: none; display: none;
-        background: rgba(244, 236, 216, 0.06); box-shadow: 0 0 0 100vmax rgba(5, 6, 20, 0.35); border-top: 1px solid rgba(244, 236, 216, 0.25); border-bottom: 1px solid rgba(244, 236, 216, 0.25); }
+        background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 100vmax rgba(5, 6, 20, 0.35); border-top: 1px solid rgba(255, 255, 255, 0.25); border-bottom: 1px solid rgba(255, 255, 255, 0.25); }
     .ruler.on { display: block; }
     .sleep-shade { position: fixed; inset: 0; z-index: 85; pointer-events: none; background: #000; opacity: 0; transition: opacity 60s linear; }
     .sleep-note { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 86; padding: 10px 16px; border-radius: 10px;
-        background: var(--paper, #f4ecd8); color: #2b2118; font-family: var(--type); font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+        background: var(--paper, #ffffff); color: #121018; font-family: var(--type); font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 
     /* the last page: letters between strangers who finished the same book */
     .last-page { margin: 40px 0 10px; padding: clamp(22px, 4vw, 36px); border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
     .last-page h2 { margin: 4px 0 22px; }
     .letter { position: relative; margin: 0 0 26px; padding: 26px 28px 22px 34px; transform: rotate(-0.5deg);
-        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 31px, #d9cdb0 31px 32px); color: #2b2118;
-        font-family: var(--type); line-height: 32px; border-radius: 3px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
+        background: #ffffff; color: #121018;
+        font-family: var(--type); line-height: 32px; border-radius: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
     .letter::before { content: ""; position: absolute; top: -10px; right: 30px; width: 54px; height: 20px; background: rgba(255, 207, 107, 0.5); transform: rotate(4deg); }
-    .letter-top { display: block; font-size: 13px; color: #8a2b22; letter-spacing: 1px; text-transform: uppercase; }
+    .letter-top { display: block; font-size: 13px; color: #5b4bd6; letter-spacing: 1px; text-transform: uppercase; }
     .letter-text { margin: 6px 0 4px; font-size: 18px; white-space: pre-wrap; }
-    .letter-from { display: block; text-align: right; color: #6b5a48; font-size: 14px; }
-    .letter .linkish { position: absolute; left: 34px; bottom: 6px; font-size: 12px; color: #9a8a72; }
+    .letter-from { display: block; text-align: right; color: #5d5b6e; font-size: 14px; }
+    .letter .linkish { position: absolute; left: 34px; bottom: 6px; font-size: 12px; color: #8b8a99; }
     .linkish { background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; color: var(--silver); }
     .letter-form label { display: block; font-weight: 700; color: var(--moon); margin-bottom: 10px; }
     .letter-form textarea, .letter-form input { width: 100%; box-sizing: border-box; font: inherit; color: var(--moon); background: var(--glass);
@@ -254,31 +254,31 @@
     .letter-status { min-height: 20px; margin: 10px 0 0; }
     /* a note someone linked to: it glows for a moment */
     .reader p.focus { animation: focus 2.6s ease-out 1; border-radius: 6px; }
-    @keyframes focus { 0%, 40% { background: rgba(244, 236, 216, 0.16); box-shadow: 0 0 0 8px rgba(244, 236, 216, 0.16); } 100% { background: transparent; box-shadow: 0 0 0 8px transparent; } }
+    @keyframes focus { 0%, 40% { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.16); } 100% { background: transparent; box-shadow: 0 0 0 8px transparent; } }
 
     /* share a line: select words in the book, get a library card with the quote */
     .quote-btn { position: fixed; z-index: 75; transform: translate(-50%, -100%); padding: 8px 14px; border: 0; border-radius: 10px;
-        background: var(--paper, #f4ecd8); color: #2b2118; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-        box-shadow: 0 2px 0 #c9b88f, 0 10px 24px rgba(0, 0, 0, 0.35); white-space: nowrap; }
-    .quote-btn::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--paper, #f4ecd8); }
+        background: var(--paper, #ffffff); color: #121018; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); white-space: nowrap; }
+    .quote-btn::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--paper, #ffffff); }
     .quote-modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5, 6, 20, 0.7); }
     .quote-box { max-width: 440px; width: 100%; }
     .quote-box canvas { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
     .quote-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
     /* what does it mean: a small dictionary card */
-    .define-card { position: fixed; z-index: 76; width: min(340px, calc(100vw - 32px)); padding: 16px 18px 14px; color: #2b2118;
-        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 25px, #d9cdb0 25px 26px); border-radius: 3px;
+    .define-card { position: fixed; z-index: 76; width: min(340px, calc(100vw - 32px)); padding: 16px 18px 14px; color: #121018;
+        background: #ffffff; border-radius: 16px;
         box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); font-family: var(--type); line-height: 26px; }
     .define-card b { display: block; font-family: var(--serif); font-size: 22px; font-weight: 600; }
     .define-card p { margin: 4px 0 0; font-size: 15px; }
-    .define-card i { color: #8a2b22; font-style: normal; font-size: 13px; margin-right: 6px; }
-    .define-card em { display: block; color: #6b5a48; font-size: 14px; }
-    .define-close { position: absolute; top: 4px; right: 8px; border: 0; background: none; font-size: 24px; color: #2b2118; cursor: pointer; }
+    .define-card i { color: #5b4bd6; font-style: normal; font-size: 13px; margin-right: 6px; }
+    .define-card em { display: block; color: #5d5b6e; font-size: 14px; }
+    .define-close { position: absolute; top: 4px; right: 8px; border: 0; background: none; font-size: 24px; color: #121018; cursor: pointer; }
 
     /* how far into the whole book you are: a thin line along the top of the window */
-    .book-line { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: rgba(244, 236, 216, 0.12); }
-    .book-line i { display: block; height: 100%; background: var(--paper, #f4ecd8); }
+    .book-line { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: rgba(255, 255, 255, 0.12); }
+    .book-line i { display: block; height: 100%; background: var(--paper, #ffffff); }
 
     /* contents: a library index card that slides in from the side */
     .toc-open { display: inline-flex; align-items: center; gap: 8px; max-width: 340px; padding: 8px 14px; border-radius: 10px;
@@ -287,25 +287,24 @@
     .toc-open:hover { border-color: var(--moonglow); }
     .toc-shade { position: fixed; inset: 0; z-index: 70; background: rgba(5, 6, 20, 0.55); }
     .toc { position: fixed; top: 0; bottom: 0; left: 0; z-index: 71; width: min(380px, 88vw); overflow-y: auto;
-        padding: 22px 0 40px; color: #2b2118; font-family: var(--type, "Courier New", monospace);
-        background: linear-gradient(90deg, transparent 44px, rgba(186, 72, 72, 0.4) 44px 46px, transparent 46px),
-            #f4ecd8 repeating-linear-gradient(#f4ecd8 0 33px, #d9cdb0 33px 34px);
+        padding: 22px 0 40px; color: #121018; font-family: var(--type, "Courier New", monospace);
+        background: linear-gradient(90deg, transparent 44px, rgba(186, 72, 72, 0.4) 44px 46px, transparent 46px), #ffffff;
         background-attachment: local;
         box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5); transform: translateX(-105%); transition: transform 0.35s var(--ease); }
     .toc.open { transform: none; }
-    .toc-head { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 0 60px; color: #8a2b22; letter-spacing: 2px; text-transform: uppercase; font-size: 14px; }
-    .toc-head button { background: none; border: 0; font-size: 28px; line-height: 1; color: #2b2118; cursor: pointer; }
+    .toc-head { display: flex; justify-content: space-between; align-items: center; padding: 0 20px 0 60px; color: #5b4bd6; letter-spacing: 2px; text-transform: uppercase; font-size: 14px; }
+    .toc-head button { background: none; border: 0; font-size: 28px; line-height: 1; color: #121018; cursor: pointer; }
     .toc-whole { margin: 14px 20px 6px 60px; height: 6px; border-radius: 3px; background: rgba(43, 33, 24, 0.15); overflow: hidden; }
-    .toc-whole i { display: block; height: 100%; background: #8a2b22; }
-    .toc-where { margin: 0 20px 14px 60px; font-size: 13px; color: #6b5a48; }
+    .toc-whole i { display: block; height: 100%; background: #5b4bd6; }
+    .toc-where { margin: 0 20px 14px 60px; font-size: 13px; color: #5d5b6e; }
     .toc ol { list-style: none; margin: 0; padding: 0; }
     .toc li a { display: flex; gap: 12px; justify-content: space-between; padding: 7px 20px 7px 60px; min-height: 34px;
-        color: #2b2118; text-decoration: none; font-size: 15px; line-height: 20px; }
+        color: #121018; text-decoration: none; font-size: 15px; line-height: 20px; }
     .toc li a:hover { background: rgba(138, 43, 34, 0.08); }
-    .toc li.read a { color: #9a8a72; }
-    .toc li.here a { background: rgba(138, 43, 34, 0.12); color: #8a2b22; }
+    .toc li.read a { color: #8b8a99; }
+    .toc li.here a { background: rgba(138, 43, 34, 0.12); color: #5b4bd6; }
     .toc li.here a span::before { content: "▸ "; }
-    .toc li em { font-style: normal; color: #6b5a48; flex: none; }
+    .toc li em { font-style: normal; color: #5d5b6e; flex: none; }
 
     .not-free { max-width: 580px; margin: 6vh auto; padding: 44px 36px; text-align: center; }
 
@@ -1113,15 +1112,15 @@
     }
     function draw() {
         const g = canvas.getContext("2d"), W = 1080, H = 1350;
-        const type = "'Special Elite', 'Courier New', monospace", serif = "Fraunces, Georgia, serif";
+        const type = "'Figtree', system-ui, sans-serif", serif = "Figtree, system-ui, sans-serif";
         g.fillStyle = "#0d1030"; g.fillRect(0, 0, W, H);
         // the card
         const x = 70, y = 90, w = W - 140, h = H - 220;
-        g.fillStyle = "#f4ecd8"; g.fillRect(x, y, w, h);
-        g.strokeStyle = "#d9cdb0"; g.lineWidth = 2;
+        g.fillStyle = "#ffffff"; g.fillRect(x, y, w, h);
+        g.strokeStyle = "#e6e6ec"; g.lineWidth = 2;
         for (let ly = y + 64; ly < y + h; ly += 64) { g.beginPath(); g.moveTo(x, ly); g.lineTo(x + w, ly); g.stroke(); }
         g.strokeStyle = "rgba(186,72,72,0.45)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 90, y); g.lineTo(x + 90, y + h); g.stroke();
-        g.fillStyle = "#8a2b22"; g.font = "28px " + type; g.textAlign = "left"; g.fillText("A LINE FROM THE NIGHT LIBRARY", x + 120, y + 48);
+        g.fillStyle = "#5b4bd6"; g.font = "28px " + type; g.textAlign = "left"; g.fillText("A LINE FROM THE NIGHT LIBRARY", x + 120, y + 48);
         // the quote: as big as it can be while it still fits
         let size = 62, lines;
         do { g.font = "500 " + size + "px " + serif; lines = wrap(g, "“" + quote + "”", w - 190); size -= 4; }
@@ -1129,11 +1128,11 @@
         size += 4;
         const lineH = Math.round(size * 1.35);
         let ty = y + 190 + Math.max(0, (h - 420 - lines.length * lineH) / 2);
-        g.fillStyle = "#2b2118";
+        g.fillStyle = "#121018";
         lines.forEach(function(l) { g.fillText(l, x + 120, ty); ty += lineH; });
         // who wrote it
         g.font = "600 40px " + serif; g.fillText(BOOK.length > 34 ? BOOK.slice(0, 33) + "…" : BOOK, x + 120, y + h - 150);
-        g.fillStyle = "#6b5a48"; g.font = "30px " + type; g.fillText((AUTHOR || "") + " · page " + PAGE, x + 120, y + h - 100);
+        g.fillStyle = "#5d5b6e"; g.font = "30px " + type; g.fillText((AUTHOR || "") + " · page " + PAGE, x + 120, y + h - 100);
         g.fillStyle = "rgba(255,255,255,0.75)"; g.font = "28px " + type; g.fillText("shelf & screen · " + location.host, 70, H - 50);
     }
     function open() { btn.hidden = true; modal.hidden = false; (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw); draw(); }
