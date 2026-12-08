@@ -1267,6 +1267,33 @@ def club_page(code):
                            finished=steps[4], notes=notes[:6], note_count=len(notes), letters=letters)
 
 
+definitions_cache = {}
+
+
+@app.route("/api/define/<word>")
+def define(word):
+    """What an (often old) word means, from the Free Dictionary API, kept in memory after the first look"""
+    word = word.strip().lower()
+    if not re.fullmatch(r"[a-z][a-z'-]{1,29}", word):
+        return jsonify({"error": "not a word"}), 400
+    if word not in definitions_cache:
+        try:
+            response = requests.get(f"https://api.dictionaryapi.dev/api/v2/entries/en/{word}", timeout=8)
+            entries = response.json() if response.status_code == 200 else []
+        except (requests.RequestException, ValueError):
+            return jsonify({"error": "the dictionary didn't answer"}), 503
+        meanings = []
+        for entry in entries if isinstance(entries, list) else []:
+            for meaning in entry.get("meanings", []):
+                for d in meaning.get("definitions", [])[:2]:
+                    meanings.append({"part": meaning.get("partOfSpeech", ""), "text": d.get("definition", ""),
+                                     "example": d.get("example", "")})
+        definitions_cache[word] = {"word": word, "meanings": meanings[:3]}
+        if len(definitions_cache) > 5000:
+            definitions_cache.pop(next(iter(definitions_cache)))
+    return jsonify(definitions_cache[word])
+
+
 FEELINGS = ["moved", "comforted", "haunted", "hopeful", "restless", "amused", "lonely", "in love"]
 
 

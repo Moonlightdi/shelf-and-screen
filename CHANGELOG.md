@@ -4,6 +4,7 @@ How Shelf & Screen grew, version by version. Dates are the real dates of the com
 
 ## 2.4 · Book clubs for classes and libraries · December 8, 2026
 
+- **What does it mean?** Select an old word in the reader ("countenance", "hither") and a small library card explains it, from the Free Dictionary API.
 - **Book clubs:** a teacher or librarian starts a club for a book and gets a six-letter code. Members read on their own phones; the club page shows how many joined, read this week and finished, how far everyone got, and the notes they left in the margins. No names are collected.
 
 ## 2.3 · Gifts, feelings and a little free library · December 8, 2026
