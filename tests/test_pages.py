@@ -302,3 +302,27 @@ def test_contents_skip_illustration_captions():
     titles = [c["title"] for c in g.chapters(g.make_pages(text))]
     assert "Chapter I." in titles and "Chapter II." in titles
     assert not any("Bingley" in t for t in titles)
+
+
+def test_emoji_books_game(client, monkeypatch):
+    import puzzles
+    monkeypatch.setattr(puzzles, "search_book", lambda title, author: {"id": "OL1W", "cover": "x.jpg"})
+    titles = [b[0] for b in puzzles.BOOKS]
+    assert len(titles) == len(set(titles)) and len(titles) >= 70
+    # a round shows every book once before any comes back
+    per_round = len(puzzles.BOOKS) // puzzles.PER_DAY
+    seen = sum((puzzles.day_books(n) for n in range(1, per_round + 1)), [])
+    assert len(seen) == len(set(seen))
+    assert "Guess the book" in client.get("/daily").get_data(as_text=True)
+    day = client.get("/api/emoji/day").get_json()
+    assert len(day["puzzles"]) == 5 and all(len(p["options"]) == 6 for p in day["puzzles"])
+    assert "title" not in day["puzzles"][0]                       # the answer stays on the server
+    right = puzzles.BOOKS[puzzles.day_books(day["number"])[0]][0]
+    wrong = next(o for o in day["puzzles"][0]["options"] if o != right)
+    first = client.post("/api/emoji/guess", json={"n": day["number"], "card": 0, "tries": 0, "title": wrong}).get_json()
+    assert first["right"] is False and first["clue"].startswith("first")
+    second = client.post("/api/emoji/guess", json={"n": day["number"], "card": 0, "tries": 1, "title": wrong}).get_json()
+    assert second["clue"].startswith("by ")
+    win = client.post("/api/emoji/guess", json={"n": day["number"], "card": 0, "tries": 1, "title": right}).get_json()
+    assert win["right"] and win["points"] == 2 and win["work_id"] == "OL1W"
+    assert client.get("/api/emoji/day?n=99999").status_code == 400

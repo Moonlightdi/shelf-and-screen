@@ -126,14 +126,10 @@
     #play { display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
     .window { position: relative; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: #1a1830; perspective: 900px;
         box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5); }
-    .aura { position: absolute; inset: -30%; filter: blur(30px) saturate(1.15); transition: opacity 0.6s; }
-    .aura i { position: absolute; width: 70%; height: 55%; border-radius: 50%; animation: drift 9s ease-in-out infinite alternate; }
-    .aura i:nth-child(1) { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; animation: none; }
-    .aura i:nth-child(2) { left: 5%; top: 10%; animation-duration: 7s; }
-    .aura i:nth-child(3) { left: 40%; top: 35%; animation-duration: 11s; }
-    .aura i:nth-child(4) { left: 15%; top: 55%; animation-duration: 8s; animation-delay: -3s; }
-    .aura i:nth-child(5) { left: 50%; top: 5%; width: 45%; height: 40%; animation-duration: 10s; animation-delay: -5s; }
-    @keyframes drift { to { transform: translate(18%, -12%) scale(1.25); } }
+    /* clue 1: the five main colors of the cover as soft bands, slowly breathing */
+    .aura { position: absolute; inset: -8%; filter: blur(9px) saturate(1.15); animation: breathe 7s ease-in-out infinite alternate; transition: opacity 0.6s; }
+    @keyframes breathe { to { transform: scale(1.06) rotate(2deg); } }
+    .aura i { display: none; }
     .pixels { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 0.6s; }
     .full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: rotateY(90deg); transition: transform 0.7s cubic-bezier(.2, .8, .2, 1), opacity 0.2s; }
     .window.stage-2 .pixels, .window.stage-3 .pixels { opacity: 1; }
@@ -537,7 +533,7 @@
         $("answer").classList.remove("show");
         $("stamp").className = "stamp";
         ["clue2", "clue3", "tried"].forEach(function(id) { $(id).textContent = ""; });
-        $("clue1").innerHTML = "clue 1 &mdash; just the colors";
+        $("clue1").innerHTML = "clue 1 &mdash; the five main colors of the cover. which genre?";
         windowStage(1);
         tabs.forEach(function(b) { b.disabled = false; b.classList.remove("right"); });
         $("c-no").textContent = mode === "daily" ? "drawer no. " + daily.number + " / card " + card : "open stacks / card " + card;
@@ -546,8 +542,11 @@
         load.then(function(b) {
             book = b;
             // clue 1 is only the colors, floating like a cloud: the same thing the machine sees
-            const blobs = $("aura").children;
-            for (let i = 0; i < blobs.length; i++) blobs[i].style.background = b.palette[i % b.palette.length];
+            // the first color is the biggest part of the cover, so it gets the widest band
+            const widths = [34, 24, 18, 13, 11], p = b.palette;
+            let at = 0;
+            const stops = p.map(function(c, i) { const from = at; at += widths[i] || 10; return c + " " + from + "% " + Math.min(at, 100) + "%"; });
+            $("aura").style.background = "linear-gradient(165deg, " + stops.join(", ") + ")";
             // the real cover waits, hidden, for clues 2 and 3
             coverImage = new Image();
             coverImage.onload = function() { if (book === b && clue > 1) pixelate(clue); };
@@ -665,7 +664,7 @@
     $("sum-share").addEventListener("click", function(e) {
         const res = store.get("drawer-" + daily.number);
         if (!res) return;
-        const link = location.origin + "/daily" + (daily.number === daily.today ? "" : "?n=" + daily.number);
+        const link = location.origin + "/research" + (daily.number === daily.today ? "" : "?n=" + daily.number) + "#game";
         const text = "shelf & screen · drawer no. " + daily.number + "\n" + res.marks.join(" ") + "\n" + res.you + "/15 · the machine " + res.bot + "/5\n" + link;
         const btn = e.currentTarget;
         navigator.clipboard.writeText(text).then(function() { btn.textContent = "copied"; setTimeout(function() { btn.textContent = "copy my card"; }, 1500); }).catch(function() {});
