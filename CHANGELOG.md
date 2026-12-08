@@ -2,6 +2,10 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 3.0.1 · Short reads fixed · December 9, 2026
+
+- The short reads shelf could break when Project Gutenberg's catalog had a row with missing fields. Now every value is checked, broken rows are skipped, and a half-downloaded catalog is thrown away and downloaded again.
+
 ## 3.0 · Emoji books · December 9, 2026
 
 - **The new daily game** (`/daily`): five classics a day, each told in emojis (🐋⚓🌊🦵😤). Pick the title from six. A miss gives a clue, first the year, then the author; you get 3, 2 or 1 points. The answer shows the cover and opens the book, free to read here. Share your day as a row of colored squares, and keep a streak.

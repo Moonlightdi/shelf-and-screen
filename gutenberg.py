@@ -54,20 +54,30 @@ def load_catalog():
         with open(CATALOG_FILE, "wb") as file:
             file.write(response.content)
 
-    with open(CATALOG_FILE, encoding="utf-8", newline="") as file:
-        for row in csv.DictReader(file):
-            if row.get("Type") != "Text" or "en" not in row.get("Language", ""):
-                continue
-            key = clean_title(row["Title"])
-            if not key:
-                continue
-            # one title can mean many books (and many editions), so keep them all
-            catalog.setdefault(key, []).append({
-                "id": int(row["Text#"]),
-                "title": row["Title"].split("\n")[0].strip(),
-                "author": nice_author(row.get("Authors", "")),
-                "authors": row.get("Authors", "").lower(),
-            })
+    try:
+        with open(CATALOG_FILE, encoding="utf-8", errors="replace", newline="") as file:
+            for row in csv.DictReader(file):
+                # the catalog is huge and written by many people: a row can miss fields or be broken,
+                # so every value is checked, and a bad row is skipped instead of stopping everything
+                title, language, authors = row.get("Title") or "", row.get("Language") or "", row.get("Authors") or ""
+                number = (row.get("Text#") or "").strip()
+                if row.get("Type") != "Text" or "en" not in language or not number.isdigit():
+                    continue
+                key = clean_title(title)
+                if not key:
+                    continue
+                # one title can mean many books (and many editions), so keep them all
+                catalog.setdefault(key, []).append({
+                    "id": int(number),
+                    "title": title.split("\n")[0].strip(),
+                    "author": nice_author(authors),
+                    "authors": authors.lower(),
+                })
+    except csv.Error:
+        # a half-downloaded catalog: throw it away so it's downloaded again next time
+        catalog.clear()
+        os.remove(CATALOG_FILE)
+        raise OSError("the Project Gutenberg catalog was broken")
     for books in catalog.values():
         books.sort(key=lambda b: b["id"])
 

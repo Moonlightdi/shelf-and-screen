@@ -110,7 +110,7 @@ def short():
     count("short")
     try:
         stories = short_reads()
-    except (requests.RequestException, OSError):
+    except (requests.RequestException, OSError, ValueError, KeyError):
         # the Project Gutenberg catalog could not be downloaded right now
         return render_template("message.html", title="The short reads shelf is closed for a moment",
                                text="Project Gutenberg didn't answer. Try again in a minute."), 503
