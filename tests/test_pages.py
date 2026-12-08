@@ -222,3 +222,41 @@ def test_the_library_cat_comes_with_every_page(client):
     assert "cat-hidden" in cat and "tipsToday < 4" in cat
     access = client.get("/access").get_data(as_text=True)
     assert 'id="cat-switch"' in access
+
+
+def test_translation_menu_has_no_russian(client):
+    page = client.get("/").get_data(as_text=True)
+    assert "/static/translate.js" in page
+    for name in ["English", "Español", "Қазақша"]:
+        assert name in page
+    assert 'data-lang="ru"' not in page
+
+
+def test_translate_uses_the_cache(client, monkeypatch):
+    import app as A
+    calls = []
+
+    def fake(texts, lang):
+        calls.append(list(texts))
+        return ["[%s] %s" % (lang, t) for t in texts]
+    monkeypatch.setattr(A, "machine_translate", fake)
+    r = client.post("/api/translate", json={"lang": "kk", "texts": ["read it here", "  read   it here ", "add to my shelf"]})
+    assert r.get_json()["texts"] == ["[kk] read it here", "[kk] read it here", "[kk] add to my shelf"]
+    assert calls == [["read it here", "add to my shelf"]]
+    r = client.post("/api/translate", json={"lang": "kk", "texts": ["add to my shelf"]})
+    assert r.get_json()["texts"] == ["[kk] add to my shelf"] and len(calls) == 1
+
+
+def test_translate_refuses_bad_requests(client):
+    assert client.post("/api/translate", json={"lang": "ru", "texts": ["hello"]}).status_code == 400
+    assert client.post("/api/translate", json={"lang": "en", "texts": ["hello"]}).status_code == 400
+    assert client.post("/api/translate", json={"lang": "es", "texts": []}).status_code == 400
+    assert client.post("/api/translate", json={"lang": "es", "texts": ["x" * 6000]}).status_code == 400
+
+
+def test_machine_translate_splits_lines_back(monkeypatch):
+    import app as A
+    monkeypatch.setattr(A, "google_translate", lambda text, lang: text.upper())
+    assert A.machine_translate(["one", "two", "three"], "es") == ["ONE", "TWO", "THREE"]
+    monkeypatch.setattr(A, "google_translate", lambda text, lang: text.replace("\n", " "))
+    assert A.machine_translate(["one", "two"], "es") == ["one", "two"]
