@@ -18,7 +18,7 @@
     <meta name="apple-mobile-web-app-title" content="Shelf & Screen">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,500..700,50,1&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -45,7 +45,7 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            font-family: "Nunito", system-ui, sans-serif;
+            font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
             font-size: 17px;
             line-height: 1.6;
             color: var(--silver);
@@ -388,39 +388,39 @@
     </script>
     <style>
         /* ================= the Shelf & Screen look: a library after dark =================
-           Headings are set like book titles (a soft literary serif), small labels are typed
-           on the library's typewriter, and buttons are paper tags instead of glowing pills. */
+           One clean typeface (Figtree) everywhere, bold tight headings, white pill buttons,
+           white cards on the night sky. */
         :root {
-            --paper: #f4ecd8;
-            --paper-edge: #c9b88f;
-            --ink: #2b2118;
-            --stamp: #8a2b22;
+            --paper: #ffffff;
+            --paper-edge: transparent;
+            --ink: #121018;
+            --stamp: #5b4bd6;
             --radius: 14px;
-            --serif: "Fraunces", Georgia, "Times New Roman", serif;
-            --type: "Special Elite", "Courier New", monospace;
+            --serif: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --type: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
         }
-        h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; font-variation-settings: "SOFT" 50, "WONK" 1; }
+        h1, h2, h3 { font-family: var(--serif); font-weight: 800; letter-spacing: -0.035em; }
         h1 { line-height: 1.04; }
-        h3 { font-weight: 600; }
-        .logo { font-family: var(--serif); font-weight: 600; font-size: 23px; letter-spacing: -0.01em; }
-        .logo em { font-style: italic; font-weight: 500; }
-        .label { font-family: var(--type); font-weight: 400; font-size: 13px; letter-spacing: 2px; opacity: 1; color: var(--moonglow); }
+        h3 { font-weight: 700; letter-spacing: -0.02em; }
+        .logo { font-family: var(--serif); font-weight: 800; font-size: 22px; letter-spacing: -0.03em; }
+        .logo em { font-style: normal; font-weight: 800; color: var(--moonglow); }
+        .label { font-family: var(--type); font-weight: 700; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 1; color: var(--moonglow); }
 
         /* "hidden" always means hidden, even on elements that set their own display */
         [hidden] { display: none !important; }
 
-        /* paper tags */
-        .btn, .search button { border-radius: 10px; font-weight: 700; letter-spacing: 0.1px; }
+        /* pill buttons */
+        .btn, .search button { border-radius: 999px; font-weight: 700; letter-spacing: 0; transition: transform 0.15s, background 0.15s, border-color 0.15s; }
         .btn { background: transparent; border: 1px solid rgba(200, 194, 255, 0.32); box-shadow: none; }
-        .btn:hover { background: rgba(200, 194, 255, 0.08); border-color: rgba(200, 194, 255, 0.6); transform: translateY(-1px); }
+        .btn:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.7); transform: scale(1.04); }
         .btn.primary, .search button {
             background: var(--paper); color: var(--ink); border: 0;
-            box-shadow: 0 2px 0 var(--paper-edge), 0 8px 18px rgba(0, 0, 0, 0.25);
+            box-shadow: none;
         }
-        .btn.primary:hover, .search button:hover { background: #fff7e4; box-shadow: 0 3px 0 var(--paper-edge), 0 10px 22px rgba(0, 0, 0, 0.3); transform: translateY(-1px); }
-        .btn.primary:active, .search button:active, .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--paper-edge); }
-        .btn.done { background: rgba(244, 236, 216, 0.14); color: var(--paper); border-color: rgba(244, 236, 216, 0.3); }
-        .search input { border-radius: 10px; }
+        .btn.primary:hover, .search button:hover { background: #f0f0f0; box-shadow: none; transform: scale(1.04); }
+        .btn.primary:active, .search button:active, .btn:active { transform: scale(0.98); box-shadow: none; }
+        .btn.done { background: rgba(255, 255, 255, 0.14); color: var(--paper); border-color: rgba(255, 255, 255, 0.3); }
+        .search input { border-radius: 999px; padding-left: 18px; }
 
         /* quieter panels: ink on night paper, no frosted glass */
         .panel { border-radius: var(--radius); background: rgba(255, 255, 255, 0.035); backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -460,7 +460,7 @@
         .cat.calm, .cat.calm.in { transition: none; transform: translateX(24px); }
         .cat.leaving { transform: translateX(-120px); transition: transform 1.5s ease-in; }
         .cat-body { pointer-events: auto; display: block; width: 76px; padding: 0; border: 0; background: none; cursor: pointer; transform: scaleX(1); }
-        .cat-body svg { display: block; width: 76px; filter: drop-shadow(0 0 1px rgba(244, 236, 216, 0.8)) drop-shadow(0 0 10px rgba(255, 217, 138, 0.35)); }
+        .cat-body svg { display: block; width: 76px; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 10px rgba(255, 217, 138, 0.35)); }
         .cat:not(.sitting) .cat-legs rect:nth-child(odd) { animation: step 0.35s ease-in-out infinite alternate; }
         .cat:not(.sitting) .cat-legs rect:nth-child(even) { animation: step 0.35s ease-in-out infinite alternate-reverse; }
         @keyframes step { to { transform: translateY(-2px); } }
@@ -471,11 +471,11 @@
         .cat.purr .cat-body { animation: purr 0.12s linear 8; }
         @keyframes purr { 50% { transform: translate(0.6px, -0.6px); } }
         .cat-bubble { pointer-events: auto; position: absolute; bottom: 64px; left: 30px; width: min(280px, calc(100vw - 70px)); padding: 12px 14px 10px;
-            background: #f4ecd8; color: #2b2118; border-radius: 12px 12px 12px 2px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+            background: #ffffff; color: #121018; border-radius: 12px 12px 12px 2px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
             font-family: var(--type); font-size: 14px; line-height: 1.45; }
         .cat-bubble p { margin: 0; }
         .cat-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
-        .cat-actions button { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: #8a2b22; text-decoration: underline; cursor: pointer; }
+        .cat-actions button { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: #5b4bd6; text-decoration: underline; cursor: pointer; }
         @media (max-width: 700px) { .cat { bottom: calc(78px + env(safe-area-inset-bottom)); width: 58px; } .cat-body, .cat-body svg { width: 58px; } .cat-bubble { bottom: 50px; } }
         @media print { .cat { display: none; } }
 
@@ -520,7 +520,7 @@
             .tabbar a.here, .tabbar details[open] summary { color: var(--paper); }
             .tabbar a.here svg { stroke-width: 2.1; }
             .more-sheet { position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); padding: 8px;
-                background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 39px, #d9cdb0 39px 40px); border-radius: 6px;
+                background: #ffffff; border-radius: 16px;
                 box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5); }
             .more-sheet a { display: block; padding: 8px 14px; height: 40px; color: var(--ink); text-decoration: none; font-family: var(--type); font-size: 16px; }
             body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }

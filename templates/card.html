@@ -10,12 +10,12 @@
     .card-page h1 { margin: 6px 0 10px; text-align: center; }
     .card-page .lead { color: var(--silver); margin: 0 auto 30px; max-width: 620px; text-align: center; }
 
-    .lcard { position: relative; max-width: 560px; margin: 0 auto 26px; padding: 26px 32px 70px 84px;
-        background: #f4ecd8 repeating-linear-gradient(#f4ecd8 0 29px, #d9cdb0 29px 30px); color: #2b2118;
-        font-family: "Special Elite", "Courier New", monospace; line-height: 30px; border-radius: 4px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); transform: rotate(-0.6deg); }
-    .lcard::before { content: ""; position: absolute; left: 64px; top: 0; bottom: 0; border-left: 2px solid rgba(186, 72, 72, 0.45); }
-    .lcard .ctop { display: flex; justify-content: space-between; font-size: 13px; color: #8a2b22; letter-spacing: 1px; }
+    .lcard { position: relative; max-width: 560px; margin: 0 auto 26px; padding: 26px 32px 70px;
+        background: #ffffff; color: #121018;
+        font-family: var(--type); line-height: 30px; border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+    .lcard::before { content: none; }
+    .lcard .ctop { display: flex; justify-content: space-between; font-size: 13px; color: #5b4bd6; letter-spacing: 1px; }
     .lcard .kind { font-size: 15px; margin-top: 4px; }
     .lcard .number { font-size: clamp(28px, 6vw, 40px); letter-spacing: 3px; margin: 18px 0 14px; line-height: 1.1; word-break: break-all; }
     .lcard .row { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; flex-wrap: wrap; }
@@ -27,26 +27,26 @@
     .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
     .status { text-align: center; color: var(--silver); font-size: 14px; min-height: 20px; margin-bottom: 30px; }
     .open-form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
-    .open-form input { font: inherit; font-family: "Special Elite", monospace; letter-spacing: 2px; text-transform: uppercase;
+    .open-form input { font: inherit; font-family: var(--type); letter-spacing: 2px; text-transform: uppercase;
         padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--moon); width: 260px; max-width: 100%; }
     .error { color: #ffb4b4; text-align: center; font-size: 14px; min-height: 20px; margin-top: 10px; }
     .or { text-align: center; color: var(--silver); margin: 22px 0 6px; }
     [hidden] { display: none !important; }
-    .lcard .signed { font-size: 13px; color: #6b5a48; margin-top: 6px; }
+    .lcard .signed { font-size: 13px; color: #5d5b6e; margin-top: 6px; }
     /* a fresh card waiting for its number */
-    .lcard.blank .number, .lcard.blank .row { color: #a89880; }
+    .lcard.blank .number, .lcard.blank .row { color: #8b8a99; }
     .lcard.blank .stamp, .lcard .stamp.waiting { opacity: 0; }
     .lcard.issued { animation: slide-in 0.7s var(--ease) both; }
     .lcard .stamp.thump { animation: thump 0.45s cubic-bezier(.2, .9, .3, 1.4) both; }
     .lcard.shake { animation: shake 0.25s linear; }
-    .number .caret { display: inline-block; width: 2px; height: 0.9em; background: #2b2118; margin-left: 2px; vertical-align: -0.1em; animation: blink 0.8s steps(1) infinite; }
+    .number .caret { display: inline-block; width: 2px; height: 0.9em; background: #121018; margin-left: 2px; vertical-align: -0.1em; animation: blink 0.8s steps(1) infinite; }
     @keyframes thump { from { opacity: 0; transform: rotate(-9deg) scale(2.6); } to { opacity: 0.8; transform: rotate(-9deg) scale(1); } }
-    @keyframes shake { 0%, 100% { transform: rotate(-0.6deg); } 30% { transform: rotate(-0.6deg) translateY(3px); } 60% { transform: rotate(-0.4deg) translateY(-1px); } }
-    @keyframes slide-in { from { opacity: 0; transform: translateY(24px) rotate(-3deg); } to { opacity: 1; transform: rotate(-0.6deg); } }
+    @keyframes shake { 0%, 100% { } 30% { transform: rotate(-0.6deg) translateY(3px); } 60% { transform: rotate(-0.4deg) translateY(-1px); } }
+    @keyframes slide-in { from { opacity: 0; transform: translateY(24px) rotate(-3deg); } to { opacity: 1; } }
     @keyframes blink { 50% { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .lcard, .lcard .stamp { animation: none !important; } }
     .linkish { background: none; border: 0; color: var(--silver); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 4px; }
-    @media (max-width: 700px) { .lcard { padding: 22px 20px 26px 40px; } .lcard::before { left: 22px; } .lcard .stamp { position: static; display: inline-block; margin-top: 12px; } }
+    @media (max-width: 700px) { .lcard { padding: 22px 20px 26px; } .lcard::before { left: 22px; } .lcard .stamp { position: static; display: inline-block; margin-top: 12px; } }
 </style>
 {% endblock %}
 
@@ -204,17 +204,17 @@
         g.fillStyle = "#0b0d24"; g.fillRect(0, 0, W, H);
         g.save(); g.translate(W / 2, H / 2); g.rotate(-0.01);
         const x = -520, y = -300, w = 1040, h = 600;
-        g.fillStyle = "#f4ecd8"; g.fillRect(x, y, w, h);
-        g.strokeStyle = "#d9cdb0"; g.lineWidth = 2;
+        g.fillStyle = "#ffffff"; g.fillRect(x, y, w, h);
+        g.strokeStyle = "#e6e6ec"; g.lineWidth = 2;
         for (let ly = y + 60; ly < y + h; ly += 60) { g.beginPath(); g.moveTo(x, ly); g.lineTo(x + w, ly); g.stroke(); }
         g.strokeStyle = "rgba(186,72,72,0.45)"; g.beginPath(); g.moveTo(x + 110, y); g.lineTo(x + 110, y + h); g.stroke();
-        const font = "'Special Elite', 'Courier New', monospace";
-        g.fillStyle = "#8a2b22"; g.font = "26px " + font;
+        const font = "'Figtree', system-ui, sans-serif";
+        g.fillStyle = "#5b4bd6"; g.font = "26px " + font;
         g.fillText("SHELF & SCREEN", x + 140, y + 48); g.textAlign = "right"; g.fillText("NIGHT LIBRARY", x + w - 40, y + 48);
-        g.textAlign = "left"; g.fillStyle = "#2b2118"; g.font = "30px " + font; g.fillText("reader's card", x + 140, y + 108);
+        g.textAlign = "left"; g.fillStyle = "#121018"; g.font = "30px " + font; g.fillText("reader's card", x + 140, y + 108);
         g.font = "72px " + font; g.fillText(libraryCard.code(), x + 140, y + 260);
         g.font = "30px " + font; g.fillText($("since").textContent, x + 140, y + 348); g.fillText($("books").textContent, x + 140, y + 408);
-        g.fillStyle = "#6b5a48"; g.font = "24px " + font; g.fillText("open it on any device: " + location.host + "/card", x + 140, y + 528);
+        g.fillStyle = "#5d5b6e"; g.font = "24px " + font; g.fillText("open it on any device: " + location.host + "/card", x + 140, y + 528);
         g.restore();
         c.toBlob(function(blob) {
             const a = document.createElement("a");
