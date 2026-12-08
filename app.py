@@ -368,6 +368,14 @@ def notes_db():
         )
     """)
     db.execute("CREATE INDEX IF NOT EXISTS events_by_day ON events (day, kind)")
+    # reading together: a small group reads one book and sees each other's page
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS together (
+            code TEXT NOT NULL, work_id TEXT NOT NULL, visitor TEXT NOT NULL,
+            name TEXT, page INTEGER NOT NULL DEFAULT 1, total INTEGER, updated TEXT NOT NULL,
+            PRIMARY KEY (code, visitor)
+        )
+    """)
     # how a book made readers feel: one feeling per reader per book
     db.execute("""
         CREATE TABLE IF NOT EXISTS feelings (
@@ -1121,6 +1129,49 @@ def report_letter(letter_id):
     db.commit()
     db.close()
     return jsonify({"reported": True})
+
+
+@app.route("/api/together", methods=["POST"])
+def start_together():
+    """Start reading a book together: returns a short code to send to a friend"""
+    data = request.get_json(silent=True) or {}
+    work_id = str(data.get("work_id", ""))[:40]
+    if not work_id:
+        return jsonify({"error": "which book?"}), 400
+    code = secrets.token_urlsafe(5)
+    return jsonify({"code": code})
+
+
+@app.route("/api/together/<code>", methods=["POST"])
+def step_together(code):
+    """Tell the group which page I'm on, and hear where everyone else is"""
+    data = request.get_json(silent=True) or {}
+    work_id = str(data.get("work_id", ""))[:40]
+    name = " ".join(str(data.get("name", "")).split())[:24]
+    page = data.get("page")
+    total = data.get("total")
+    if not work_id or not isinstance(page, int) or page < 1 or BAD_WORDS.search(name):
+        return jsonify({"error": "bad step"}), 400
+    me = visitor_id()
+    db = notes_db()
+    group = db.execute("SELECT visitor FROM together WHERE code = ?", (code,)).fetchall()
+    if len(group) >= 6 and me not in [row["visitor"] for row in group]:
+        db.close()
+        return jsonify({"error": "this reading group is full (6 readers)"}), 409
+    first = db.execute("SELECT work_id FROM together WHERE code = ? LIMIT 1", (code,)).fetchone()
+    if first and first["work_id"] != work_id:
+        db.close()
+        return jsonify({"error": "this group is reading another book"}), 409
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    db.execute("INSERT INTO together (code, work_id, visitor, name, page, total, updated) VALUES (?, ?, ?, ?, ?, ?, ?) "
+               "ON CONFLICT(code, visitor) DO UPDATE SET name = excluded.name, page = excluded.page, total = excluded.total, updated = excluded.updated",
+               (code, work_id, me, name, page, total if isinstance(total, int) else None, now))
+    db.commit()
+    rows = db.execute("SELECT name, page, total, updated FROM together WHERE code = ? AND visitor != ? ORDER BY updated DESC",
+                      (code, me)).fetchall()
+    db.close()
+    return jsonify({"friends": [{"name": row["name"] or "a friend", "page": row["page"], "total": row["total"], "ago": ago(row["updated"])}
+                                for row in rows]})
 
 
 FEELINGS = ["moved", "comforted", "haunted", "hopeful", "restless", "amused", "lonely", "in love"]

@@ -166,3 +166,13 @@ def test_little_library_passes_slips_between_strangers(client):
     assert b"Jane Eyre" not in client.get("/little-library").data   # not your own slip
     client.set_cookie("reader", "another-reader")
     assert b"Jane Eyre" in client.get("/little-library").data
+
+
+def test_reading_together_shows_each_others_page(client):
+    code = client.post("/api/together", json={"work_id": "OL1W"}).get_json()["code"]
+    client.post(f"/api/together/{code}", json={"work_id": "OL1W", "page": 12, "total": 80, "name": "Diana"})
+    client.set_cookie("reader", "anya")
+    friends = client.post(f"/api/together/{code}", json={"work_id": "OL1W", "page": 5, "name": "Anya"}).get_json()["friends"]
+    assert friends[0]["name"] == "Diana" and friends[0]["page"] == 12
+    # a group reads one book
+    assert client.post(f"/api/together/{code}", json={"work_id": "OL2W", "page": 1}).status_code == 409

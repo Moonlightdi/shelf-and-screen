@@ -6,6 +6,7 @@ How Shelf & Screen grew, version by version. Dates are the real dates of the com
 
 - **Give a book with a dedication:** write a few words on the first page and send the link; the person opens a flyleaf with your handwriting before the book.
 - **How did it make you feel?** One word per reader on every book page, and the share of readers who felt the same.
+- **Read together:** send a friend a link to the book you are reading and see each other's page as you go ("Anya · page 15, 3 ahead, no spoilers!"). Up to six readers, no accounts.
 - **The little free library:** take a slip with a stranger's book recommendation, leave one for the next person.
 - **Reading tools:** listen (the page is read aloud, paragraph by paragraph), a 20-minute sleep timer that dims the page and keeps your place, and easy reading with clearer letters and a reading ruler.
 - The home page shows how many pages the whole library read this month.
