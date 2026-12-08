@@ -208,6 +208,19 @@
     .book-map form { display: flex; align-items: center; gap: 6px; margin: 0; }
     .book-map .left { white-space: nowrap; }
 
+    /* reading together */
+    .together { display: flex; justify-content: flex-end; margin: -6px 0 16px; }
+    .together-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-family: var(--type); font-size: 14px; color: var(--silver);
+        padding: 8px 14px; border: 1px dashed rgba(244, 236, 216, 0.35); border-radius: 10px; }
+    .together-bar b { color: var(--paper); font-weight: 400; }
+    .together-me { color: var(--moon); }
+    .together-modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5, 6, 20, 0.7); }
+    .together-form { width: min(460px, 100%); padding: 26px; display: grid; gap: 10px; background: #12153a; }
+    .together-form h3 { margin: 0; }
+    .together-form input { font: inherit; color: var(--moon); background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .together-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .together-status a { color: var(--paper); word-break: break-all; }
+
     /* reading tools: listen, sleep timer, easy reading */
     .reader p.speaking { background: rgba(244, 236, 216, 0.12); box-shadow: 0 0 0 8px rgba(244, 236, 216, 0.12); border-radius: 6px; }
     .tool-group button[aria-pressed="true"] { background: var(--paper, #f4ecd8); color: #2b2118; }
@@ -333,6 +346,28 @@
                     <button type="button" id="easy" title="easier to read: clearer letters and a reading ruler" aria-pressed="false">easy</button>
                 </div>
             </div>
+        </div>
+
+        <div class="together" id="together">
+            <button class="btn" id="together-start" type="button">read together with a friend</button>
+            <div class="together-bar" id="together-bar" hidden>
+                <span class="together-me">you · page {{ page }}</span>
+                <span id="together-friends"></span>
+                <button class="linkish" id="together-invite" type="button">invite</button>
+            </div>
+        </div>
+        <div class="together-modal" id="together-modal" hidden>
+            <form class="together-form panel" id="together-form">
+                <span class="label">read together</span>
+                <h3 id="together-title">Read this book with a friend</h3>
+                <p class="note" id="together-text">Send them a link. You'll see each other's page as you read, on any phone or computer. No accounts.</p>
+                <input id="together-name" maxlength="24" placeholder="your name, so they know it's you" autocomplete="off">
+                <div class="together-row">
+                    <button class="btn primary" type="submit" id="together-go">make the link</button>
+                    <button class="btn" type="button" id="together-close">close</button>
+                </div>
+                <p class="note" id="together-status"></p>
+            </form>
         </div>
 
         <div class="book-line" title="{{ (page / total * 100) | round | int }}% of the book"><i style="width: {{ (page / total * 100) | round(1) }}%"></i></div>
@@ -796,6 +831,77 @@
             $("letter-status").textContent = d.saved ? "Folded and left on the last page. The next reader who finishes this book will find it." : (d.error || "Something went wrong.");
         }).catch(function() { $("letter-status").textContent = "The library didn't answer. Try again in a minute."; });
     });
+})();
+
+// ---------- read together ----------
+(function() {
+    const $ = function(id) { return document.getElementById(id); };
+    const WORK = {{ work_id | tojson }}, PAGE = {{ page }}, TOTAL = {{ total }};
+    const KEY = "together:" + WORK;
+    function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    let group = get(KEY);                                  // {code, name}
+    const invited = new URLSearchParams(location.search).get("with");
+
+    function step() {
+        if (!group) return;
+        fetch("/api/together/" + encodeURIComponent(group.code), {method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({work_id: WORK, page: PAGE, total: TOTAL, name: group.name || ""})})
+            .then(function(r) { return r.json(); }).then(function(d) {
+                $("together-start").hidden = true; $("together-bar").hidden = false;
+                const box = $("together-friends"); box.innerHTML = "";
+                if (d.error) { box.textContent = d.error; return; }
+                if (!d.friends.length) { box.textContent = "waiting for your friend to open the link…"; return; }
+                d.friends.forEach(function(f, i) {
+                    const span = document.createElement("span");
+                    const ahead = f.page - PAGE;
+                    const b = document.createElement("b"); b.textContent = f.name;
+                    span.appendChild(b);
+                    span.appendChild(document.createTextNode(" · page " + f.page + (ahead > 0 ? " (" + ahead + " ahead, no spoilers!)" : ahead < 0 ? " (" + (-ahead) + " behind)" : " (same page!)") + " · " + f.ago));
+                    box.appendChild(span);
+                    if (i < d.friends.length - 1) box.appendChild(document.createTextNode("   "));
+                });
+            }).catch(function() {});
+    }
+    function link() { return location.origin + location.pathname + "?with=" + encodeURIComponent(group.code); }
+    function showLink() {
+        const s = $("together-status"); s.innerHTML = "";
+        const a = document.createElement("a"); a.href = link(); a.textContent = link();
+        s.appendChild(document.createTextNode("Send this link to your friend: ")); s.appendChild(a);
+        if (navigator.clipboard) navigator.clipboard.writeText(link()).then(function() { s.appendChild(document.createTextNode(" (copied)")); }).catch(function() {});
+    }
+    function open(mode) {
+        $("together-modal").hidden = false;
+        if (mode === "join") {
+            $("together-title").textContent = "A friend invited you to read together";
+            $("together-text").textContent = "Write your name so they know it's you. You'll see each other's page as you read.";
+            $("together-go").textContent = "join";
+        } else if (group) {
+            $("together-go").hidden = true; showLink();
+        }
+        $("together-name").value = (group && group.name) || "";
+        $("together-name").focus();
+    }
+    $("together-start").addEventListener("click", function() { open("start"); });
+    $("together-invite").addEventListener("click", function() { open("invite"); });
+    $("together-close").addEventListener("click", function() { $("together-modal").hidden = true; });
+    $("together-form").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const name = $("together-name").value.trim();
+        if (invited) {
+            group = {code: invited, name: name}; put(KEY, group); $("together-modal").hidden = true;
+            try { history.replaceState(null, "", location.pathname + "?page=" + PAGE); } catch (err) {}
+            step(); return;
+        }
+        fetch("/api/together", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({work_id: WORK})})
+            .then(function(r) { return r.json(); }).then(function(d) {
+                group = {code: d.code, name: name}; put(KEY, group);
+                $("together-go").hidden = true; showLink(); step();
+            });
+    });
+    if (invited && (!group || group.code !== invited)) open("join");
+    else step();
+    setInterval(step, 60000);
 })();
 
 // ---------- listen, sleep, easy ----------
