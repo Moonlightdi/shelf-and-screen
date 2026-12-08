@@ -4,6 +4,7 @@ How Shelf & Screen grew, version by version. Dates are the real dates of the com
 
 ## 2.4 · Book clubs for classes and libraries · December 8, 2026
 
+- **Ink, the library cat:** a small black cat walks along the bottom of the screen now and then, sits down and sometimes says one useful thing about the page you're on. He waits until you've looked around, says at most one tip per page and four a day, never repeats himself, purrs when you tap him, and leaves for the day ("not now") or for good ("hide the cat", or the switch on the access page). With calm motion on he doesn't walk.
 - **Display & access** (`/access`): bigger text, high contrast, calm motion (no animations or snow) and an easy-to-read font for low vision and dyslexia. Settings apply before the page is drawn, so nothing flashes.
 - **Colors in words:** for people who don't tell some colors apart, every book page names its cover colors ("blood red · ink black · old paper"), screen readers hear them, and any color picked in the color search gets a name.
 - **What does it mean?** Select an old word in the reader ("countenance", "hither") and a small library card explains it, from the Free Dictionary API.

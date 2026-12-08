@@ -43,6 +43,10 @@
             <span class="switch"><input type="checkbox" data-mode="calm" aria-label="calm motion"><i></i></span>
         </label>
         <label class="mode panel">
+            <div><b>Ink, the library cat</b><span>A black cat who walks by now and then and sometimes says something useful about the page. At most four tips a day.</span></div>
+            <span class="switch"><input type="checkbox" id="cat-switch" aria-label="the library cat"><i></i></span>
+        </label>
+        <label class="mode panel">
             <div><b>Easy-to-read font</b><span>Atkinson Hyperlegible, a font designed for people with low vision, with a little more space between letters and words. Helpful for dyslexia too.</span></div>
             <span class="switch"><input type="checkbox" data-mode="easy" aria-label="easy-to-read font"><i></i></span>
         </label>
@@ -67,6 +71,11 @@
     function load() { try { return JSON.parse(localStorage.getItem("access")) || []; } catch (e) { return []; } }
     function save(list) { try { localStorage.setItem("access", JSON.stringify(list)); } catch (e) {} }
     const on = load();
+    const catSwitch = document.getElementById("cat-switch");
+    try { catSwitch.checked = JSON.parse(localStorage.getItem("cat-hidden")) !== true; } catch (e) { catSwitch.checked = true; }
+    catSwitch.addEventListener("change", function() {
+        try { localStorage.setItem("cat-hidden", JSON.stringify(!catSwitch.checked)); localStorage.removeItem("cat"); } catch (e) {}
+    });
     document.querySelectorAll("[data-mode]").forEach(function(box) {
         const mode = box.dataset.mode;
         box.checked = on.indexOf(mode) !== -1;

@@ -453,6 +453,32 @@
         html.a11y-easy body { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; letter-spacing: 0.02em; word-spacing: 0.1em; }
         html.a11y-easy h1, html.a11y-easy h2, html.a11y-easy h3 { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; letter-spacing: 0; }
 
+        /* ---------- Ink, the library cat (static/cat.js) ---------- */
+        .cat { position: fixed; z-index: 55; bottom: 10px; left: 0; width: 76px; pointer-events: none;
+            transform: translateX(calc(100vw + 20px)); transition: transform 3s linear; }
+        .cat.in { transform: translateX(24px); }
+        .cat.calm, .cat.calm.in { transition: none; transform: translateX(24px); }
+        .cat.leaving { transform: translateX(-120px); transition: transform 1.5s ease-in; }
+        .cat-body { pointer-events: auto; display: block; width: 76px; padding: 0; border: 0; background: none; cursor: pointer; transform: scaleX(1); }
+        .cat-body svg { display: block; width: 76px; filter: drop-shadow(0 0 1px rgba(244, 236, 216, 0.8)) drop-shadow(0 0 10px rgba(255, 217, 138, 0.35)); }
+        .cat:not(.sitting) .cat-legs rect:nth-child(odd) { animation: step 0.35s ease-in-out infinite alternate; }
+        .cat:not(.sitting) .cat-legs rect:nth-child(even) { animation: step 0.35s ease-in-out infinite alternate-reverse; }
+        @keyframes step { to { transform: translateY(-2px); } }
+        .cat-tail { transform-origin: 50px 34px; animation: tail 2.4s ease-in-out infinite; }
+        @keyframes tail { 50% { transform: rotate(-14deg); } }
+        .cat-eyes { transform-origin: 18px 23px; animation: blink 5s infinite; }
+        @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+        .cat.purr .cat-body { animation: purr 0.12s linear 8; }
+        @keyframes purr { 50% { transform: translate(0.6px, -0.6px); } }
+        .cat-bubble { pointer-events: auto; position: absolute; bottom: 64px; left: 30px; width: min(280px, calc(100vw - 70px)); padding: 12px 14px 10px;
+            background: #f4ecd8; color: #2b2118; border-radius: 12px 12px 12px 2px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+            font-family: var(--type); font-size: 14px; line-height: 1.45; }
+        .cat-bubble p { margin: 0; }
+        .cat-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
+        .cat-actions button { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: #8a2b22; text-decoration: underline; cursor: pointer; }
+        @media (max-width: 700px) { .cat { bottom: calc(78px + env(safe-area-inset-bottom)); width: 58px; } .cat-body, .cat-body svg { width: 58px; } .cat-bubble { bottom: 50px; } }
+        @media print { .cat { display: none; } }
+
         /* ---------- the New Year season (December 1 – January 10), turned on by static/winter.js ---------- */
         .garland { position: absolute; left: 0; right: 0; bottom: -22px; height: 30px; pointer-events: none; }
         .garland svg { position: absolute; inset: 0 0 auto 0; width: 100%; height: 24px; }
@@ -671,6 +697,7 @@
     <script src="/static/reading-habit.js"></script>
     <script src="/static/card-sync.js"></script>
     <script src="/static/winter.js"></script>
+    <script src="/static/cat.js" defer></script>
     {% block scripts %}{% endblock %}
 <script>
     if ("serviceWorker" in navigator) {
