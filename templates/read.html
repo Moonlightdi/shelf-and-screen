@@ -982,6 +982,7 @@
         document.body.appendChild(note); setTimeout(function() { if (note) { note.remove(); note = null; } }, 3500);
         sleepTimer = setTimeout(function() {
             if (speaking) stopVoice();
+            if (window.ambienceFade) window.ambienceFade();
             shade = document.createElement("div"); shade.className = "sleep-shade"; document.body.appendChild(shade);
             requestAnimationFrame(function() { shade.style.opacity = "0.92"; });
             sleep.textContent = "sleep";

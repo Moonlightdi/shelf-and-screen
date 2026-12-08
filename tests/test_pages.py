@@ -260,3 +260,12 @@ def test_machine_translate_splits_lines_back(monkeypatch):
     assert A.machine_translate(["one", "two", "three"], "es") == ["ONE", "TWO", "THREE"]
     monkeypatch.setattr(A, "google_translate", lambda text, lang: text.replace("\n", " "))
     assert A.machine_translate(["one", "two"], "es") == ["one", "two"]
+
+
+def test_sounds_to_read_by_on_every_page(client):
+    page = client.get("/").get_data(as_text=True)
+    assert 'id="sounds"' in page and 'id="ambience"' in page and "/static/ambience.js" in page
+    for name in ["rain", "fire", "sea", "night", "clock"]:
+        assert 'name="%s"' % name in page
+    js = client.get("/static/ambience.js").get_data(as_text=True)
+    assert "ambience-frame" in js and "window.top.ambience" in js

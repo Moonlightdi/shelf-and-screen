@@ -2,6 +2,13 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 2.7 · Sounds to read by · December 9, 2026
+
+- **Sounds to read by** (the headphones in the header): rain on the window, a fireplace, the sea, a summer night with crickets and an old clock. Mix them with sliders, or pick a mix: rainy night, by the fire, seaside, summer night.
+- Nothing is downloaded: every sound is made live in the browser with the Web Audio API, from noise shaped by filters and little clicks and chirps on random timers, so it never loops or repeats.
+- **The sound never stops** while you move around the site: turning a page, opening another book or searching doesn't cut it. The address bar, the title and the back button work as usual.
+- The mix is remembered and comes back with your first tap. When the reader's sleep timer dims the page, the sounds fade out with it.
+
 ## 2.6 · The library in other languages · December 8, 2026
 
 - **A language menu** (the globe in the header): English, Español, Қазақша, Français, Deutsch, Português, Italiano, Türkçe, 中文, 日本語, 한국어 and हिन्दी.

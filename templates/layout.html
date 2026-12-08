@@ -342,10 +342,12 @@
 
         @media (max-width: 1360px) {
             .nav { gap: 2px; }
-            .nav a { padding: 9px 11px; }
-            .search input { width: 170px; }
+            .nav a { padding: 9px 9px; }
+            .search input { width: 150px; }
+            .top { gap: 14px; }
+            .lang-pick summary { padding: 0 10px; }
         }
-        @media (max-width: 1120px) {
+        @media (max-width: 1279px) {
             .top { flex-wrap: wrap; gap: 12px; }
             .search { order: 3; width: 100%; }
             .search input, .search input:focus { width: 100%; flex: 1; }
@@ -500,6 +502,26 @@
             border-radius: 50% 50% 40% 40%; background: #fffaf0; opacity: 0.9; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
         html.winter .logo .moon { overflow: visible; }
 
+        /* ---------- sounds to read by (static/ambience.js) ---------- */
+        .sounds-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-left: 4px;
+            border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--moon); cursor: pointer; }
+        .sounds-btn:hover { border-color: rgba(255, 255, 255, 0.7); }
+        .sounds-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--moonglow); opacity: 0; }
+        .sounds-btn.on .sounds-dot { opacity: 1; animation: sound-on 1.6s ease-in-out infinite; }
+        @keyframes sound-on { 50% { transform: scale(1.5); opacity: 0.5; } }
+        .ambience { position: fixed; z-index: 95; top: 74px; right: 24px; width: 320px; padding: 18px 18px 14px; border-radius: 16px;
+            background: #ffffff; color: var(--ink); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5); }
+        .ambience b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+        .ambience small { display: block; margin: 4px 0 12px; color: #6b6a7a; font-size: 12px; line-height: 1.4; }
+        .ambience label { display: grid; grid-template-columns: 1fr 130px; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; font-weight: 600; }
+        .ambience input[type=range] { width: 100%; accent-color: var(--stamp); }
+        .ambience-mixes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 12px; border-top: 1px solid #ececf1; }
+        .ambience-mixes button { border: 1px solid #dcdbe5; background: #ffffff; color: var(--ink); border-radius: 999px; padding: 6px 12px;
+            font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .ambience-mixes button:hover { border-color: var(--ink); }
+        .ambience-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2147483000; background: #0b0d24; }
+        html.in-frame, html.in-frame body { overflow: hidden; }
+
         /* ---------- the language menu (static/translate.js) ---------- */
         .lang-pick { position: relative; margin-left: 4px; }
         .lang-pick summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px;
@@ -523,6 +545,9 @@
             .top.searching .search { display: flex; }
             .search-toggle { display: inline-flex; margin-left: auto; width: 40px; height: 40px; align-items: center; justify-content: center;
                 border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--moon); cursor: pointer; }
+            .sounds-btn { margin-left: auto; border-radius: 10px; }
+            .sounds-btn + .ambience + .lang-pick { margin-left: 0; }
+            .ambience { top: 64px; left: 16px; right: 16px; width: auto; }
             .lang-pick { margin-left: auto; }
             .lang-pick + .search-toggle { margin-left: 0; }
             .lang-pick summary { height: 40px; padding: 0 10px; border-radius: 10px; }
@@ -565,6 +590,26 @@
             <a href="/daily" class="{{ 'here' if request.path == '/daily' }}">daily</a>
             <a href="/research" class="{{ 'here' if request.path == '/research' }}">research</a>
         </nav>
+        <button type="button" class="sounds-btn" id="sounds" aria-pressed="false" aria-label="sounds to read by" title="sounds to read by">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>
+            <i class="sounds-dot"></i>
+        </button>
+        <div class="ambience" id="ambience" hidden>
+            <b>Sounds to read by</b>
+            <small>Made live in your browser, so they never loop. They keep playing while you move around the library.</small>
+            <label><span>rain on the window</span><input type="range" name="rain" min="0" max="100" value="0"></label>
+            <label><span>fireplace</span><input type="range" name="fire" min="0" max="100" value="0"></label>
+            <label><span>the sea</span><input type="range" name="sea" min="0" max="100" value="0"></label>
+            <label><span>summer night</span><input type="range" name="night" min="0" max="100" value="0"></label>
+            <label><span>old clock</span><input type="range" name="clock" min="0" max="100" value="0"></label>
+            <div class="ambience-mixes">
+                <button type="button" data-mix="rainy night">rainy night</button>
+                <button type="button" data-mix="by the fire">by the fire</button>
+                <button type="button" data-mix="seaside">seaside</button>
+                <button type="button" data-mix="summer night">summer night</button>
+                <button type="button" data-quiet>quiet</button>
+            </div>
+        </div>
         <details class="lang-pick" translate="no">
             <summary aria-label="language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/></svg><span data-lang-now>EN</span></summary>
             <div class="lang-menu">
@@ -725,6 +770,7 @@
     <script src="/static/winter.js"></script>
     <script src="/static/cat.js" defer></script>
     <script src="/static/translate.js" defer></script>
+    <script src="/static/ambience.js" defer></script>
     {% block scripts %}{% endblock %}
 <script>
     if ("serviceWorker" in navigator) {
