@@ -269,3 +269,36 @@ def test_sounds_to_read_by_on_every_page(client):
         assert 'name="%s"' % name in page
     js = client.get("/static/ambience.js").get_data(as_text=True)
     assert "ambience-frame" in js and "window.top.ambience" in js
+
+
+def test_other_ways_to_read_a_new_book(client, monkeypatch):
+    import app as A
+
+    class Answer:
+        def __init__(self, data): self.data = data
+        def json(self): return self.data
+
+    def fake_get(url, **kw):
+        if "openlibrary.org/search.json" in url:
+            return Answer({"docs": [{"key": "/works/OL1W", "ebook_access": "borrowable"}]})
+        if "googleapis.com/books" in url:
+            return Answer({"items": [{"id": "abcDEF123", "accessInfo": {"embeddable": True, "viewability": "PARTIAL"}}]})
+        raise AssertionError(url)
+    A.other_ways_cache.clear()
+    monkeypatch.setattr(A.requests, "get", fake_get)
+    monkeypatch.setattr(A, "get_book", lambda w: {"title": "Dog Man"})
+    monkeypatch.setattr(A, "work_author", lambda w: "Dav Pilkey")
+    ways = client.get("/api/other-ways/OL1W").get_json()
+    assert ways == {"borrow": "https://openlibrary.org/works/OL1W", "sample": "abcDEF123"}
+    assert client.get("/api/other-ways/../x").status_code in (400, 404)
+    page = client.get("/sample/OL1W/abcDEF123").get_data(as_text=True)
+    assert "abcDEF123" in page and "Dog Man" in page
+    assert client.get("/sample/OL1W/bad<id>").status_code == 404
+
+
+def test_contents_skip_illustration_captions():
+    import gutenberg as g
+    text = "*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nCHAPTER I.]\n\nIt is a truth.\n\n“CAROLINE BINGLEY.”\n\nMore.\n\nCHAPTER II.\n\nText.\n"
+    titles = [c["title"] for c in g.chapters(g.make_pages(text))]
+    assert "Chapter I." in titles and "Chapter II." in titles
+    assert not any("Bingley" in t for t in titles)

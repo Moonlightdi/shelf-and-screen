@@ -45,8 +45,9 @@
     .not-free { margin: 18px 0 6px; padding: 16px 18px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line);
         color: var(--silver); line-height: 1.55; max-width: 640px; }
     .not-free b { color: var(--moon); }
-    .not-free-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
-    .not-free-links a { color: var(--moonglow); font-weight: 700; }
+    .not-free-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; }
+    .not-free-links .btn[hidden] { display: none; }
+    .not-free-links a:not(.btn) { color: var(--moonglow); font-weight: 700; }
     .book-hero {
         display: grid;
         grid-template-columns: minmax(220px, 340px) 1fr;
@@ -209,23 +210,23 @@
             <button class="btn" id="club-btn" type="button">start a book club</button>
         </div>
         <div class="not-free rise" id="not-free" hidden>
-            <b>Not free to read here yet.</b>
-            Books stay under copyright for about 70 years after their author dies, so newer books like this one can't be shared for free.
+            <b>This book is too new to be free.</b>
+            Books stay under copyright for about 70 years after their author dies. But you can still read it legally:
             <span class="not-free-links">
-                <a href="https://openlibrary.org/works/{{ work_id }}" target="_blank" rel="noopener">see if Open Library can lend it ↗</a>
+                <a class="btn primary" id="sample-btn" hidden>read the first pages free</a>
+                <a class="btn" id="borrow-btn" target="_blank" rel="noopener" hidden>borrow it free from a library ↗</a>
                 <a href="https://search.worldcat.org/search?q={{ title | urlencode }}" target="_blank" rel="noopener">find it in a library near you ↗</a>
-                <a href="/short">read a free short story now</a>
+                <a href="/short">or read a free short story now</a>
             </span>
         </div>
         <div id="listen-slot" data-work="{{ work_id }}"></div>
 
         {% if mood %}
             <div class="vibe-card panel rise" style="animation-delay: 0.15s">
-                <div class="vibe-swatch" role="img" aria-label="cover colors: {% for c in palette[:4] %}{{ c | color_name }}{{ ', ' if not loop.last }}{% endfor %}">{% for c in palette[:4] %}<span style="background: {{ c }}" title="{{ c | color_name }}"></span>{% endfor %}</div>
                 <div>
                     <small>the vibe of this book</small>
                     <strong>{{ mood.name }}</strong>
-                    <span class="color-words">{% for c in palette[:3] %}{{ c | color_name }}{{ " · " if not loop.last }}{% endfor %}</span>
+                    <span class="color-words">{{ (palette[:5] | map("color_name") | unique | list)[:3] | join(" · ") }}</span>
                     <span>{{ vibe_lines.get(mood.name, "") }}</span>
                 </div>
             </div>
@@ -650,7 +651,15 @@
     fetch("/api/readable/" + thisBook.id)
         .then(function(r) { return r.json(); })
         .then(function(data) {
-            if (!data.readable) { document.getElementById("not-free").hidden = false; return; }
+            if (!data.readable) {
+                document.getElementById("not-free").hidden = false;
+                // the legal ways that really exist for this book: a lending library, the publisher's sample pages
+                fetch("/api/other-ways/" + thisBook.id).then(function(r) { return r.json(); }).then(function(ways) {
+                    if (ways.sample) { const s = document.getElementById("sample-btn"); s.href = "/sample/" + thisBook.id + "/" + ways.sample; s.hidden = false; }
+                    if (ways.borrow) { const b = document.getElementById("borrow-btn"); b.href = ways.borrow; b.hidden = false; }
+                }).catch(function() {});
+                return;
+            }
             let saved = null;
             try { saved = parseInt(localStorage.getItem("reading:" + thisBook.id)); } catch (e) {}
             if (saved > 1) readBtn.textContent = "continue reading · page " + saved + "";

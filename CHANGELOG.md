@@ -2,7 +2,7 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
-## 2.8 · A study you can read, a cat with a lot to say · December 9, 2026
+## 2.8 · A study you can read, new books to read, a cat with a lot to say · December 9, 2026
 
 - **The study is now a story** (`/research`): the short answer first, in big letters; then a wall of 64 real covers from the study, all mixed up, where you tap a cover to see its genre (can you find the horror?); then every genre as a card with real covers and one plain sentence. All the numbers, charts and the confusion table are still there under "see all the numbers". "What I learned" and the method are unchanged.
 - **Sounds never stop:** the sounds are now made on the browser's audio thread (an AudioWorklet), so they keep going when the tab is in the background, with no pauses, and still never loop.
@@ -10,6 +10,9 @@ How Shelf & Screen grew, version by version. Dates are the real dates of the com
 - **Books that aren't free** now say why (copyright) and where to get them: see if Open Library can lend it, find it in a library nearby, or read a free short story now.
 - **Languages:** while a page is translated, a soft moon shows instead of the English text, and the server translates the parts of a page at the same time, so pages switch faster.
 - Book descriptions no longer show Markdown stars.
+- **New books can be read legally:** books still under copyright now show the ways that really exist for that book: the first pages free (the publisher's sample on Google Books, opened right inside the library) and, when Open Library's lending library has it, a free loan, like borrowing from a real library.
+- **The contents** of a book look clean and modern, and the captions under old illustrations ("CAROLINE BINGLEY.") no longer show up as chapters.
+- The color squares on book pages are gone; the colors are still said in words.
 
 ## 2.7 · Sounds to read by · December 9, 2026
 
