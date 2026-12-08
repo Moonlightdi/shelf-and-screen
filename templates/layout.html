@@ -457,12 +457,13 @@
         html.a11y-easy h1, html.a11y-easy h2, html.a11y-easy h3 { font-family: "Atkinson Hyperlegible", Verdana, sans-serif; letter-spacing: 0; }
 
         /* ---------- Ink, the library cat (static/cat.js) ---------- */
-        .cat { position: fixed; z-index: 55; bottom: 10px; left: 0; width: 76px; pointer-events: none;
-            transform: translateX(calc(100vw + 20px)); transition: transform 3s linear; }
-        .cat.in { transform: translateX(24px); }
-        .cat.calm, .cat.calm.in { transition: none; transform: translateX(24px); }
-        .cat.leaving { transform: translateX(-120px); transition: transform 1.5s ease-in; }
-        .cat-body { pointer-events: auto; display: block; width: 76px; padding: 0; border: 0; background: none; cursor: pointer; transform: scaleX(1); }
+        .cat { position: fixed; z-index: 55; bottom: 10px; left: 0; width: 76px; pointer-events: none; transform: translateX(-120px); }
+        .cat-body { pointer-events: auto; display: block; width: 76px; padding: 0; border: 0; background: none; cursor: pointer; }
+        .cat-body svg { transition: transform 0.25s; }
+        .cat.facing-right .cat-body svg { transform: scaleX(-1); }
+        .cat.napping .cat-eyes { animation: none; transform: scaleY(0.12); }
+        .cat.napping .cat-tail { animation-duration: 6s; }
+        .cat-bubble.left { left: auto; right: 30px; border-radius: 12px 12px 2px 12px; }
         .cat-body svg { display: block; width: 76px; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 10px rgba(255, 217, 138, 0.35)); }
         .cat:not(.sitting) .cat-legs rect:nth-child(odd) { animation: step 0.35s ease-in-out infinite alternate; }
         .cat:not(.sitting) .cat-legs rect:nth-child(even) { animation: step 0.35s ease-in-out infinite alternate-reverse; }
@@ -534,7 +535,11 @@
         .lang-menu a:hover { background: #efeef5; }
         .lang-menu a[aria-current] { background: var(--ink); color: #ffffff; }
         .lang-menu small { grid-column: 1 / -1; padding: 6px 10px 2px; color: #6b6a7a; font-size: 11px; line-height: 1.35; }
-        html.translating main, html.translating footer, html.translating .nav, html.translating .tabbar { opacity: 0.15; transition: opacity 0.3s; }
+        /* while the words of a page are being translated, nothing in English flashes: the page waits behind a soft moon */
+        html.translating main, html.translating footer, html.translating .nav, html.translating .tabbar, html.translating .search { visibility: hidden; }
+        html.translating body::after { content: ""; position: fixed; left: 50%; top: 45%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+            background: #f4f2ff; box-shadow: 0 0 40px rgba(200, 194, 255, 0.6); animation: translating 1.2s ease-in-out infinite; z-index: 100; }
+        @keyframes translating { 50% { transform: scale(0.8); opacity: 0.5; } }
 
         /* ---------- phone: a slim header and tabs at the bottom, like an app ---------- */
         .tabbar, .search-toggle { display: none; }

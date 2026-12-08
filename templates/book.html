@@ -42,6 +42,11 @@
 {% if cover %}<meta property="og:image" content="{{ cover }}">{% endif %}
 <meta name="twitter:card" content="summary_large_image">
 <style>
+    .not-free { margin: 18px 0 6px; padding: 16px 18px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line);
+        color: var(--silver); line-height: 1.55; max-width: 640px; }
+    .not-free b { color: var(--moon); }
+    .not-free-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+    .not-free-links a { color: var(--moonglow); font-weight: 700; }
     .book-hero {
         display: grid;
         grid-template-columns: minmax(220px, 340px) 1fr;
@@ -202,6 +207,15 @@
             <button class="btn" id="share-btn">share this vibe</button>
             <button class="btn" id="gift-btn" type="button">give it to someone</button>
             <button class="btn" id="club-btn" type="button">start a book club</button>
+        </div>
+        <div class="not-free rise" id="not-free" hidden>
+            <b>Not free to read here yet.</b>
+            Books stay under copyright for about 70 years after their author dies, so newer books like this one can't be shared for free.
+            <span class="not-free-links">
+                <a href="https://openlibrary.org/works/{{ work_id }}" target="_blank" rel="noopener">see if Open Library can lend it ↗</a>
+                <a href="https://search.worldcat.org/search?q={{ title | urlencode }}" target="_blank" rel="noopener">find it in a library near you ↗</a>
+                <a href="/short">read a free short story now</a>
+            </span>
         </div>
         <div id="listen-slot" data-work="{{ work_id }}"></div>
 
@@ -636,7 +650,7 @@
     fetch("/api/readable/" + thisBook.id)
         .then(function(r) { return r.json(); })
         .then(function(data) {
-            if (!data.readable) return;
+            if (!data.readable) { document.getElementById("not-free").hidden = false; return; }
             let saved = null;
             try { saved = parseInt(localStorage.getItem("reading:" + thisBook.id)); } catch (e) {}
             if (saved > 1) readBtn.textContent = "continue reading · page " + saved + "";

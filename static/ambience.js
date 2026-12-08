@@ -1,6 +1,8 @@
 // Sounds to read by: rain on the window, a fireplace, the sea, crickets on a summer night and an old
-// clock. Nothing is downloaded: every sound is made right here in the browser with the Web Audio API
-// (noise shaped by filters, little clicks and chirps on random timers), so it never loops or repeats.
+// clock. Nothing is downloaded: every sound is made right here in the browser, sample by sample, on the
+// browser's own audio thread (static/ambience-worklet.js). Page timers are slowed down when a tab is in
+// the background, but the audio thread isn't, so the sound never stutters or stops, and since nothing
+// is a recording, it never loops. Very old browsers without AudioWorklet get the older version below.
 //
 // The sounds never stop when you move around the site. A normal link would reload the page and cut
 // the sound, so while sounds are on, the first link you click opens the site inside a full-screen frame
@@ -25,6 +27,7 @@
         let mix = {};
         try { mix = JSON.parse(localStorage.getItem("ambience")) || {}; } catch (e) {}
         let ctx = null, master = null, white = null, brown = null;
+        let worklet = null, workletReady = null, useWorklet = false;
         const voices = {}, listeners = [];
 
         function noiseBuffer(kind) {
@@ -137,14 +140,30 @@
             if (!ctx) {
                 ctx = new Audio();
                 master = amp(0.9); master.connect(ctx.destination);
-                white = noiseBuffer("white"); brown = noiseBuffer("brown");
+                useWorklet = !!(ctx.audioWorklet && window.AudioWorkletNode);
+                if (useWorklet) {
+                    workletReady = ctx.audioWorklet.addModule("/static/ambience-worklet.js").then(function() {
+                        worklet = new AudioWorkletNode(ctx, "ambience", {numberOfInputs: 0, outputChannelCount: [2]});
+                        worklet.connect(master);
+                        SOUNDS.forEach(function(n) { worklet.port.postMessage({name: n, volume: mix[n] || 0}); });
+                    }).catch(function() {
+                        useWorklet = false;
+                        white = noiseBuffer("white"); brown = noiseBuffer("brown");
+                        SOUNDS.forEach(apply);
+                    });
+                } else {
+                    white = noiseBuffer("white"); brown = noiseBuffer("brown");
+                }
             }
             if (ctx.state === "suspended") ctx.resume();
+            master.gain.cancelScheduledValues(ctx.currentTime);
             master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.2);
         }
 
         function apply(name) {
             const volume = mix[name] || 0;
+            if (useWorklet) { if (worklet) worklet.port.postMessage({name: name, volume: volume}); return; }
+            if (!white) return;
             let v = voices[name];
             if (volume > 0 && !v) {
                 const g = amp(0); g.connect(master);
@@ -162,6 +181,7 @@
             mix: function() { return Object.assign({}, mix); },
             playing: function() { return Object.keys(mix).length > 0; },
             running: function() { return !!ctx && ctx.state === "running"; },
+            mode: function() { return useWorklet ? (worklet ? "worklet" : "loading") : (ctx ? "nodes" : "off"); },
             // call from a tap or a key press: browsers only allow sound after you touch the page
             set: function(name, volume) {
                 volume = Math.max(0, Math.min(1, volume));

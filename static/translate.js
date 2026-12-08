@@ -111,9 +111,9 @@
     root.lang = lang;
     function ready() {
         const first = translate([document.body]);
-        // the page waits (faded) until its words arrive, but never longer than five seconds
+        // the page waits (hidden behind a moon) until its words arrive, but never longer than four seconds
         const done = function() { root.classList.remove("translating"); };
-        first.then(done); setTimeout(done, 5000);
+        first.then(done); setTimeout(done, 4000);
 
         // later changes: modals, the cat, notes, new results
         let pending = [], timer = null;
