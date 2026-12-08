@@ -36,6 +36,12 @@
             });
             return JSON.stringify(out);
         }
+        if (key === "reading:days" && a && b && typeof a === "object" && typeof b === "object") {
+            // minutes read per day: on each day keep the bigger number
+            const out = Object.assign({}, b, a);
+            Object.keys(b).forEach(function(day) { out[day] = Math.max(a[day] || 0, b[day] || 0); });
+            return JSON.stringify(out);
+        }
         if (key === "daily-streak" && a && b) return (b.last || 0) > (a.last || 0) ? theirs : mine;
         if (typeof a === "number" && typeof b === "number") return String(Math.max(a, b));
         return mine;

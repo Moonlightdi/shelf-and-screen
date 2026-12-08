@@ -90,6 +90,7 @@
     .continue > span { flex: 1; display: flex; flex-direction: column; gap: 4px; }
     .continue strong { font-size: 19px; }
     .continue small { color: var(--silver); }
+    .continue .habit-line { color: var(--paper); font-family: var(--type); font-size: 13px; margin-top: 2px; }
     .continue-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
     .continue-bar span { display: block; height: 100%; background: var(--moon); }
     /* the winter shelf: a warm window in the night */
@@ -144,6 +145,7 @@
             <small id="continue-author"></small>
             <span class="continue-bar"><span id="continue-bar"></span></span>
             <small id="continue-page"></small>
+            <small class="habit-line" id="habit-line" hidden></small>
         </span>
     </a>
 </section>
@@ -258,6 +260,13 @@
     document.getElementById("continue-title").textContent = last.title;
     document.getElementById("continue-author").textContent = last.author || "";
     document.getElementById("continue-page").textContent = "page " + last.page + " of " + last.total;
+    if (window.readingHabit) {
+        const today = Math.floor(readingHabit.today()), goal = readingHabit.goal(), streak = readingHabit.streak();
+        const line = document.getElementById("habit-line");
+        line.textContent = (today >= goal ? "today's goal reached · " : "today " + today + " of " + goal + " min · ") +
+            (streak > 1 ? streak + " days in a row" : streak === 1 ? "1 day in a row" : "read a little to start a streak");
+        line.hidden = false;
+    }
     document.getElementById("continue-bar").style.width = Math.round(last.page / last.total * 100) + "%";
     var cover = document.getElementById("continue-cover");
     if (last.cover) cover.src = last.cover; else cover.hidden = true;

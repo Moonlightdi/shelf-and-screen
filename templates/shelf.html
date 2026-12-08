@@ -86,6 +86,32 @@
         #constellation { aspect-ratio: 4 / 5; }
         .remove-btn { opacity: 1; }
     }
+    /* ---------- the reading habit ---------- */
+    .habit-row { display: grid; grid-template-columns: 220px 220px 1fr; gap: 16px; }
+    .habit-row .panel { padding: 20px; }
+    .habit-today { position: relative; display: flex; align-items: center; justify-content: center; }
+    .ring { width: 150px; height: 150px; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 9; }
+    .ring-bg { stroke: rgba(244, 236, 216, 0.12); }
+    .ring-fill { stroke: var(--paper); stroke-linecap: round; stroke-dasharray: 314.16; stroke-dashoffset: 314.16; transition: stroke-dashoffset 1s var(--ease); }
+    .ring-text { position: absolute; text-align: center; }
+    .ring-text b { display: block; font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--moon); }
+    .ring-text span { font-size: 13px; color: var(--silver); }
+    .habit-streak { display: flex; flex-direction: column; justify-content: center; }
+    .habit-streak > b { font-family: var(--serif); font-size: 56px; line-height: 1; color: var(--moon); }
+    .habit-streak > span { color: var(--silver); margin-bottom: 16px; }
+    .habit-goal { font-family: var(--type); font-size: 13px; color: var(--silver); display: flex; gap: 8px; align-items: center; }
+    .habit-goal select { font: inherit; color: var(--moon); background: var(--glass); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+    .habit-weeks-title, .habit-legend { font-family: var(--type); font-size: 13px; color: var(--silver); }
+    .habit-grid { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 4px; margin: 14px 0 12px; }
+    .habit-grid i, .habit-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: rgba(244, 236, 216, 0.08); }
+    .habit-legend i { width: 11px; height: 11px; vertical-align: -1px; }
+    .habit-grid i.l1, .habit-legend i.l1 { background: rgba(244, 236, 216, 0.3); }
+    .habit-grid i.l2, .habit-legend i.l2 { background: rgba(244, 236, 216, 0.6); }
+    .habit-grid i.l3, .habit-legend i.l3 { background: var(--paper); }
+    .habit-grid i.today { outline: 1.5px solid var(--moonglow); outline-offset: 1px; }
+    @media (max-width: 860px) { .habit-row { grid-template-columns: 1fr 1fr; } .habit-weeks { grid-column: 1 / -1; } }
+    @media (max-width: 520px) { .habit-row { grid-template-columns: 1fr; } }
 </style>
 {% endblock %}
 
@@ -132,6 +158,40 @@
     <a href="/" class="btn primary">find a book</a>
     <a href="/blind" class="btn">blind date</a>
 </div>
+
+<section class="section habit" id="habit">
+        <div class="section-head">
+            <div>
+                <span class="label">a little every day</span>
+                <h2>My reading habit</h2>
+            </div>
+            <p class="note">The reader counts the minutes you actually read: only while the book is open in front of you.</p>
+        </div>
+        <div class="habit-row">
+            <div class="panel habit-today">
+                <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+                    <circle cx="60" cy="60" r="50" class="ring-bg"/>
+                    <circle cx="60" cy="60" r="50" class="ring-fill" id="ring-fill"/>
+                </svg>
+                <div class="ring-text"><b id="habit-today">0</b><span>of <span id="habit-goal-text">10</span> min today</span></div>
+            </div>
+            <div class="panel habit-streak">
+                <b id="habit-streak">0</b>
+                <span id="habit-streak-text">days in a row</span>
+                <label class="habit-goal">daily goal
+                    <select id="habit-goal">
+                        <option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option>
+                        <option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hour</option>
+                    </select>
+                </label>
+            </div>
+            <div class="panel habit-weeks">
+                <span class="habit-weeks-title">the last 8 weeks</span>
+                <div class="habit-grid" id="habit-grid"></div>
+                <span class="habit-legend">less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i> more</span>
+            </div>
+        </div>
+    </section>
 
 {% endblock %}
 
@@ -468,6 +528,35 @@
 
     render();
     requestAnimationFrame(frame);
+})();
+</script>
+<script>
+// ---------- the reading habit ----------
+(function() {
+    if (!window.readingHabit) return;
+    const $ = function(id) { return document.getElementById(id); };
+    function show() {
+        const goal = readingHabit.goal(), today = Math.floor(readingHabit.today()), streak = readingHabit.streak();
+        $("habit-today").textContent = today;
+        $("habit-goal-text").textContent = goal;
+        $("ring-fill").style.strokeDashoffset = 314.16 * (1 - Math.min(1, today / goal));
+        $("habit-streak").textContent = streak;
+        $("habit-streak-text").textContent = streak === 1 ? "day in a row" : "days in a row";
+        $("habit-goal").value = String(goal);
+        // 8 weeks, a column per week, like a calendar of reading
+        const days = readingHabit.recent(56), grid = $("habit-grid");
+        grid.innerHTML = "";
+        const todayKey = readingHabit.dayKey();
+        days.forEach(function(d) {
+            const cell = document.createElement("i");
+            const share = d.minutes / goal;
+            cell.className = (d.minutes < 1 ? "l0" : share < 0.5 ? "l1" : share < 1 ? "l2" : "l3") + (d.key === todayKey ? " today" : "");
+            cell.title = d.key + ": " + Math.floor(d.minutes) + " min";
+            grid.appendChild(cell);
+        });
+    }
+    $("habit-goal").addEventListener("change", function(e) { readingHabit.setGoal(parseInt(e.target.value, 10)); show(); });
+    show();
 })();
 </script>
 {% endblock %}
