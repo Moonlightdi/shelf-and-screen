@@ -1322,6 +1322,92 @@ def define(word):
     return jsonify(definitions_cache[word])
 
 
+# ---------- the library in other languages ----------
+# The site is written in English. A reader can switch to another language: every piece of text on the
+# page, including the books themselves, is machine-translated paragraph by paragraph and kept in the
+# database, so each paragraph is translated only once for everyone.
+LANGUAGES = {
+    "en": "English", "es": "Español", "kk": "Қазақша", "fr": "Français", "de": "Deutsch",
+    "pt": "Português", "it": "Italiano", "tr": "Türkçe", "zh-CN": "中文", "ja": "日本語",
+    "ko": "한국어", "hi": "हिन्दी",
+}
+
+
+@app.context_processor
+def languages_for_templates():
+    return {"languages": LANGUAGES}
+
+
+def translations_db():
+    db = notes_db()
+    db.execute("""CREATE TABLE IF NOT EXISTS translations (
+        lang TEXT NOT NULL, source TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY (lang, source))""")
+    return db
+
+
+def google_translate(text, lang):
+    """One piece of English text into another language (Google Translate's free web endpoint)"""
+    response = requests.get("https://translate.googleapis.com/translate_a/single",
+                            params={"client": "gtx", "sl": "en", "tl": lang, "dt": "t", "q": text}, timeout=20)
+    response.raise_for_status()
+    return "".join(part[0] for part in response.json()[0] if part and part[0])
+
+
+def machine_translate(texts, lang):
+    """Many short texts at once: joined by line breaks into requests of about 1800 characters,
+    then split again. If the lines don't come back one for one, those texts go one at a time."""
+    out, batch = [], []
+
+    def flush():
+        if not batch:
+            return
+        lines = google_translate("\n".join(batch), lang).split("\n")
+        if len(lines) == len(batch):
+            out.extend(line.strip() for line in lines)
+        else:
+            out.extend(google_translate(t, lang).strip() for t in batch)
+        batch.clear()
+
+    for text in texts:
+        if batch and sum(len(t) + 1 for t in batch) + len(text) > 1800:
+            flush()
+        batch.append(text)
+    flush()
+    return out
+
+
+@app.route("/api/translate", methods=["POST"])
+def translate():
+    """Translate the texts of one page. Known ones come from the database; the rest are translated now."""
+    data = request.get_json(silent=True) or {}
+    lang, texts = data.get("lang"), data.get("texts")
+    if lang not in LANGUAGES or lang == "en":
+        return jsonify({"error": "unknown language"}), 400
+    if not isinstance(texts, list) or not texts or len(texts) > 150 \
+            or not all(isinstance(t, str) and 0 < len(t) <= 5000 for t in texts) or sum(map(len, texts)) > 40000:
+        return jsonify({"error": "send up to 150 texts"}), 400
+    texts = [" ".join(t.split()) for t in texts]
+    db = translations_db()
+    known = {}
+    for i in range(0, len(texts), 500):
+        chunk = texts[i:i + 500]
+        rows = db.execute("SELECT source, text FROM translations WHERE lang = ? AND source IN (%s)" % ",".join("?" * len(chunk)),
+                          [lang] + chunk).fetchall()
+        known.update({row["source"]: row["text"] for row in rows})
+    missing = list(dict.fromkeys(t for t in texts if t not in known))
+    if missing:
+        try:
+            for source, text in zip(missing, machine_translate(missing, lang)):
+                if text:
+                    known[source] = text
+                    db.execute("INSERT OR REPLACE INTO translations (lang, source, text) VALUES (?, ?, ?)", (lang, source, text))
+            db.commit()
+        except (requests.RequestException, ValueError, IndexError, TypeError):
+            pass  # what we couldn't translate stays in English this time and is tried again next time
+    db.close()
+    return jsonify({"texts": [known.get(t) for t in texts]})
+
+
 FEELINGS = ["moved", "comforted", "haunted", "hopeful", "restless", "amused", "lonely", "in love"]
 
 

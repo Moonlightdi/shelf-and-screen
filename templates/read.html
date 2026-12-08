@@ -486,7 +486,7 @@
             </div>
 
             {% if page < total %}
-                <a class="btn primary" href="?page={{ page + 1 }}">next →</a>
+                <a class="btn primary" href="?page={{ page + 1 }}" data-next>next →</a>
             {% else %}
                 <a class="btn primary" href="/book/{{ work_id }}">the end</a>
             {% endif %}
@@ -950,13 +950,13 @@
         if (i >= paragraphs.length) {
             const next = document.querySelector('.reader-nav a[href^="?page="]:last-child');
             stopVoice();
-            if (next && next.textContent.indexOf("next") !== -1) { store("listen-on", "1"); location.href = next.href; }
+            if (next && next.hasAttribute("data-next")) { store("listen-on", "1"); location.href = next.href; }
             return;
         }
         const p = paragraphs[i];
         p.classList.add("speaking"); p.scrollIntoView({block: "center", behavior: "smooth"});
         const u = new SpeechSynthesisUtterance(p.textContent);
-        u.lang = "en-GB"; u.rate = 0.95;
+        u.lang = (window.siteLanguage && window.siteLanguage !== "en") ? window.siteLanguage : "en-GB"; u.rate = 0.95;
         u.onend = function() { speakFrom(paragraphs, i + 1); };
         speechSynthesis.speak(u);
     }
@@ -1033,7 +1033,7 @@
 
     function selectedText() {
         const sel = window.getSelection();
-        if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+        if ((window.siteLanguage || "en") !== "en" || !sel || sel.isCollapsed || !sel.rangeCount) return null;
         const range = sel.getRangeAt(0);
         if (!reader.contains(range.commonAncestorContainer)) return null;
         const text = sel.toString().replace(/\s+/g, " ").trim();

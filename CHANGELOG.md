@@ -2,6 +2,12 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 2.6 · The library in other languages · December 8, 2026
+
+- **A language menu** (the globe in the header): English, Español, Қазақша, Français, Deutsch, Português, Italiano, Türkçe, 中文, 日本語, 한국어 and हिन्दी.
+- **Everything is translated,** menus and buttons, book descriptions and the free books themselves, page by page as you read. Translations are made by machine and kept in the database, so each paragraph is translated once and then opens instantly for every reader.
+- "Listen" reads the page aloud in the chosen language. Card numbers, club codes and the name of the library stay as they are.
+
 ## 2.5 · A cleaner look · December 8, 2026
 
 - **One typeface:** the whole site now uses Figtree, a clean modern sans-serif, instead of three fonts (a serif for headings, a typewriter for labels, a rounded font for text). Headings are bold and tight, small labels are uppercase.

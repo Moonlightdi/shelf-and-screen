@@ -157,6 +157,7 @@
             const button = document.createElement("button");
             button.type = "button";
             button.className = "option";
+            button.dataset.title = option.title;
             button.textContent = option.title;
             const author = document.createElement("small");
             author.textContent = option.author;
@@ -173,7 +174,7 @@
 
         optionsBox.querySelectorAll(".option").forEach(function(b) {
             b.disabled = true;
-            if (b.firstChild.textContent === q.answer) b.classList.add("right");
+            if (b.dataset.title === q.answer) b.classList.add("right");
             else if (b !== button) b.classList.add("faded");
         });
         if (!right) button.classList.add("wrong");

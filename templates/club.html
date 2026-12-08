@@ -53,7 +53,7 @@
         <div class="club-top"><span>book club</span><span>shelf &amp; screen</span></div>
         <h1>{{ club.name }}</h1>
         <div class="reading">reading <b>{{ club.title }}</b></div>
-        <div class="code">{{ club.code }}</div>
+        <div class="code" translate="no">{{ club.code }}</div>
     </div>
     <div class="club-actions">
         <a class="btn primary" id="club-read" href="/read/{{ club.work_id }}?club={{ club.code }}">start reading with the club</a>
