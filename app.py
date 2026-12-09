@@ -1637,6 +1637,11 @@ def admin():
 
     stats = {
         "readers": number("SELECT COUNT(DISTINCT visitor) FROM events"),
+        # the same, for this month and for today (days are kept as 2026-12-09, so the month is its first 7 letters)
+        "readers_month": number("SELECT COUNT(DISTINCT visitor) FROM events WHERE substr(day, 1, 7) = ?",
+                                datetime.now(timezone.utc).date().isoformat()[:7]),
+        "readers_today": number("SELECT COUNT(DISTINCT visitor) FROM events WHERE day = ?",
+                                datetime.now(timezone.utc).date().isoformat()),
         "readers_week": number("SELECT COUNT(DISTINCT visitor) FROM events WHERE day >= ?", week_ago),
         "pages_read": number("SELECT COUNT(*) FROM events WHERE kind = 'read'"),
         "books_opened": number("SELECT COUNT(*) FROM events WHERE kind = 'book'"),
@@ -1667,6 +1672,10 @@ def library_numbers():
     number = lambda sql, *args: db.execute(sql, args).fetchone()[0]
     found = {
         "readers": number("SELECT COUNT(DISTINCT visitor) FROM events"),
+        "readers_month": number("SELECT COUNT(DISTINCT visitor) FROM events WHERE substr(day, 1, 7) = ?",
+                                datetime.now(timezone.utc).date().isoformat()[:7]),
+        "readers_today": number("SELECT COUNT(DISTINCT visitor) FROM events WHERE day = ?",
+                                datetime.now(timezone.utc).date().isoformat()),
         "books": number("SELECT COUNT(*) FROM events WHERE kind = 'book'"),
         "pages": number("SELECT COUNT(*) FROM events WHERE kind = 'read'"),
         "notes": number("SELECT COUNT(*) FROM notes WHERE reports < ?", REPORTS_TO_HIDE),

@@ -66,9 +66,11 @@
     <section class="section">
         <span class="label">the library ledger</span>
         <h2>So far</h2>
-        {% if numbers.readers >= 25 %}
+        {% if numbers.readers >= 1 %}
         <div class="ledger-row">
             <div><b>{{ "{:,}".format(numbers.readers) }}</b><span>readers came in</span></div>
+            <div><b>{{ "{:,}".format(numbers.readers_month) }}</b><span>readers this month</span></div>
+            <div><b>{{ "{:,}".format(numbers.readers_today) }}</b><span>readers today</span></div>
             <div><b>{{ "{:,}".format(numbers.books) }}</b><span>books opened</span></div>
             <div><b>{{ "{:,}".format(numbers.pages) }}</b><span>pages read</span></div>
             <div><b>{{ "{:,}".format(numbers.guesses) }}</b><span>covers guessed</span></div>

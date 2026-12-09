@@ -355,3 +355,9 @@ def test_catalog_survives_broken_rows(tmp_path, monkeypatch):
     found = gutenberg.find_free_book("The Gift of the Magi", "O. Henry")
     assert found and found["id"] == 7256
     gutenberg.catalog.clear()
+
+
+def test_about_counts_readers_this_month_and_today(client):
+    client.get("/")
+    page = client.get("/about").get_data(as_text=True)
+    assert "readers this month" in page and "readers today" in page
