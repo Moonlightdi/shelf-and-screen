@@ -2,6 +2,11 @@
 
 How Shelf & Screen grew, version by version. Dates are the real dates of the commits in this repository.
 
+## 3.1.1 · The ledger: from the first reader, and month by month · December 9, 2026
+
+- The About page used to hide its numbers until 25 readers had come. Now the ledger shows from the very first reader.
+- Two new numbers in the ledger: readers this month and readers today.
+
 ## 3.1 · 500 emoji books · December 9, 2026
 
 - 310 more books in the emoji game, 500 in all: Greek plays and Japanese novels, picture books (The Gruffalo, Goodnight Moon), Roald Dahl, Dr. Seuss, Dog Man, all seven Harry Potter books, manga (One Piece, Naruto), today's favorites (A Court of Thorns and Roses, The Midnight Library) and true stories (Sapiens, A Brief History of Time).
