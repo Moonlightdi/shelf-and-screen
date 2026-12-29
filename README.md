@@ -6,7 +6,7 @@
 
 #### Live site: *coming soon*
 
-> 📚 Find a book's mood in its cover colors, hear it as a melody, read classics for free, listen to audiobooks, and find films that feel the same. <3!
+> 📚 Find a book's mood in its cover colors, hear it as a melody, read classics for free, listen to audiobooks, and find films that feel the same.
 
 #### Description:
 
